@@ -77,7 +77,7 @@ Claude Code 플러그인입니다. 게이트가 걸린 단계별로 기획하고
 ```text
 # in Claude Code
 /plugin marketplace add https://github.com/SummerRiversound/expo-launchpad
-/plugin install expo-launchpad
+/plugin install expo-launchpad@expo-launchpad
 
 /expo-launchpad --kind app  "a habit tracker with streaks"
 /expo-launchpad --kind game "a one-tap endless runner"
