@@ -1,5 +1,6 @@
 {
   "name": "expo-launchpad",
+  "description": "Idea-to-playable harness for Expo (React Native + TypeScript) apps and games: research, plan, design, contract, and a generator-evaluator build loop with skeptical QA. --kind app|game.",
   "owner": { "name": "haeun" },
   "plugins": [
     {
