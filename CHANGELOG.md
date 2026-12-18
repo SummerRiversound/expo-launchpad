@@ -1,5 +1,16 @@
 # Changelog
 
+Installed copies update only when `version` in `.claude-plugin/plugin.json` changes, so every
+change to a shipped file (skills, templates, scripts, manifests, READMEs) bumps it and adds an
+entry here. The version lives in `plugin.json` only.
+
+## 0.1.2 — 2026-12-18
+- Listing: an icon, a category and tags in the marketplace entry, and keywords, license and
+  homepage in the plugin manifest. Owner and author are SummerRiversound, and the marketplace
+  entry no longer repeats the version.
+- README (all four languages): the install line names the marketplace,
+  `/plugin install expo-launchpad@expo-launchpad`.
+
 ## 0.1.1 — 2026-10-22
 - Generator: handle the SDK 55+ `create-expo-app` template, which scaffolds routes under `src/app/`.
   The scaffold step now removes the template `src/` (Expo Router serves `src/app` over the root

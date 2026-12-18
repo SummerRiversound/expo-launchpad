@@ -77,7 +77,7 @@ Expo Launchpad 是一个 Claude Code 插件，能把一个创意变成*可玩的
 ```text
 # in Claude Code
 /plugin marketplace add https://github.com/SummerRiversound/expo-launchpad
-/plugin install expo-launchpad
+/plugin install expo-launchpad@expo-launchpad
 
 /expo-launchpad --kind app  "a habit tracker with streaks"
 /expo-launchpad --kind game "a one-tap endless runner"

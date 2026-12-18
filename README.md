@@ -77,7 +77,7 @@ generated code → skeptical evaluator on a simulator. No screen was hand-design
 ```text
 # in Claude Code
 /plugin marketplace add https://github.com/SummerRiversound/expo-launchpad
-/plugin install expo-launchpad
+/plugin install expo-launchpad@expo-launchpad
 
 /expo-launchpad --kind app  "a habit tracker with streaks"
 /expo-launchpad --kind game "a one-tap endless runner"
