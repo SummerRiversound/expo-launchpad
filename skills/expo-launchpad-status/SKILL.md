@@ -88,6 +88,11 @@ If `status` is `completed`, append:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
+If the verdict in the latest `docs/harness/feedback/round-<current_round>-qa.md` is FAIL, a paused or
+completed run is not a pass: print `Not at the bar yet — <first Failed Criteria line>` (once: drop the
+prefix when that line already starts with it) in place of
+`Pipeline completed successfully.`, or as an extra line under `Paused`.
+
 If there are recent `pipeline-log.md` rows, append:
 
 ```

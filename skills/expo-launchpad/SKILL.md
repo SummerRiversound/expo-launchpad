@@ -12,7 +12,8 @@ Phase A: idea → playable build, ending at a human-review pause. All file schem
 `state.md`, `contract.md`, log tables) and the phase transition table are defined in
 `docs/harness-protocol.md` — refer to that document as the single source of truth. Do not redefine
 schemas here. Platform-robustness requirements the generator/evaluator enforce live in
-`docs/app-gotchas.md`.
+`docs/app-gotchas.md`. Every phase also holds the build to the four must-haves in
+`docs/harness-protocol.md` §8: fun first, a top-tier look, proven usability, no reinvented wheel.
 
 ---
 
@@ -40,7 +41,8 @@ Key-to-file mapping follows the `config.md` schema in `docs/harness-protocol.md`
 - `--kind` → `kind: app` or `kind: game`
 - `--engine` → `engine: skia` (or an alternative); ignored by later skills unless `kind: game`
 - `--strict` → `strict_mode: true`
-- `--rounds N` → `max_rounds: N`
+- `--rounds N` → `max_rounds: N` and `rounds_fixed: true`. A PASS needs at least 2 rounds, since the look is confirmed by a second
+  clear round (`docs/harness-protocol.md` §8)
 - `--skip-research` → `skip_research: true` — the research skill still runs; it decides internally
   how to honor the flag
 - `--auto-idea` → `auto_idea: true`. No effect combined with `--skip-research` (which already takes
@@ -48,7 +50,7 @@ Key-to-file mapping follows the `config.md` schema in `docs/harness-protocol.md`
 - `--auto-deploy` → `auto_deploy: true`. Affects how an evaluator PASS is resolved per §7 — the
   dispatch loop itself does not special-case this; it only ever reacts to `status`/`next_role`.
 - `--resume` → skip bootstrap and the dispatch loop entirely; delegate straight to
-  `expo-launchpad-resume` (see Resume)
+  `expo-launchpad-resume` (see Resume). With `--rounds N` it also raises the round budget.
 
 **Language detection:** determine `default_language` from the language the user is conversing in
 (a Korean request → `ko`, an English request → `en`). If there is no conversational signal yet (a
@@ -70,6 +72,7 @@ docs/harness/handoff/
 docs/harness/feedback/
 docs/harness/specs/
 docs/harness/plans/
+docs/harness/screenshots/
 ```
 
 ### 2. Write `docs/harness/config.md`
@@ -84,7 +87,7 @@ Write the full schema from `docs/harness-protocol.md` §1, populating it from th
 - `kind`, `engine` — from `--kind`/`--engine` (defaults `app`/`skia`).
 - `default_language` — detected per Argument Parsing above.
 - `orientation` — `portrait` (default; the plan phase may revise it).
-- `strict_mode`, `max_rounds`, `skip_research`, `auto_idea`, `auto_deploy` — from flags (defaults
+- `strict_mode`, `max_rounds`, `rounds_fixed`, `skip_research`, `auto_idea`, `auto_deploy` — from flags (defaults
   per the table above).
 - `credentials_dir` — leave `""`. Never hard-code a company, developer, or signing identity here —
   Phase A collects no signing credentials at all; that is a future Phase B concern.
@@ -116,7 +119,8 @@ Read `docs/harness/state.md` and extract `status` and `next_role`.
 
 - If `status: completed` — print a completion summary and exit.
 - If `status: paused` — print `pause_reason` and any pending manual steps, then instruct the user to
-  run with `--resume`. Do not continue automatically.
+  run with `--resume`. Do not continue automatically. If the latest `feedback/round-N-qa.md` verdict
+  is FAIL, say "not at the bar yet" and what is still weakest — never that the build passed.
 
 ### Dispatch
 
@@ -148,7 +152,7 @@ redispatch loop.`
 
 Then repeat the dispatch check. Continue until:
 - `status: completed` — print a completion summary and exit.
-- `status: paused` — print `pause_reason` and instruct the user to run with `--resume`, then exit.
+- `status: paused` — report it as under **Reading `next_role`**, then exit.
 
 ---
 
@@ -158,7 +162,15 @@ If `--resume` is passed as an argument, first verify that `docs/harness/state.md
 does not exist, abort with: "Nothing to resume — no state.md found. Run without --resume to start
 a new pipeline."
 
-Otherwise, skip all bootstrap and dispatch logic and delegate immediately to the resume skill:
+If `--rounds N` was passed with `--resume`, first set `max_rounds: N` and
+`rounds_fixed: true` in `docs/harness/config.md` (a targeted `Edit`): this is how the user buys more
+rounds. If N is not above `current_round` in `state.md`, stop and ask for a higher number — resuming
+would close the run instead. If the run is paused at the evaluator's gate and
+`docs/harness/feedback/round-<current_round>-qa.md` says PASS, the user is turning that build down:
+take what to improve from the arguments or ask, then rewrite its verdict to FAIL with those points
+under `## Failed Criteria`, marked "the user's call".
+
+Then skip all bootstrap and dispatch logic and delegate immediately to the resume skill:
 
 ```
 Skill("expo-launchpad-resume")

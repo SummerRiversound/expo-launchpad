@@ -95,7 +95,7 @@ Expo Launchpad 是一个 Claude Code 插件，能把一个创意变成*可玩的
 | contract | 就 hard gate 与 functional criteria 进行约定；在状态变为 `AGREED` 之前，generator 不会启动。 |
 | generator | 分阶段把关地构建应用。 |
 | evaluator | 在模拟器上运行应用、操作核心流程、查看截图后再做判定。 |
-| human-review | 在本轮运行结束前，暂停等待人工复核 PASS 结果。 |
+| human-review | 在本轮运行结束前，暂停等待人工复核 PASS 结果；轮数用完仍未达标的构建也会停在这里。 |
 
 generator 会分 3 个把关的子阶段（`6a` → `6b` → `6c`）构建，每个子阶段都要通过
 `tsc --noEmit` + `expo lint` + `jest` 的检查。一旦出现 FAIL，evaluator 会把本轮运行打回去重新来一轮。
@@ -107,8 +107,8 @@ generator 会分 3 个把关的子阶段（`6a` → `6b` → `6c`）构建，每
 | `--kind app\|game` | `app` | 要构建的类型。 |
 | `--engine skia` | `skia` | 渲染引擎（仅游戏适用）。 |
 | `--strict` | off | 让 evaluator 额外做质量评分和边界情况扫描。 |
-| `--rounds N` | `3` | 强制判定前，generator ⇄ evaluator 的最大轮数。 |
-| `--skip-research` | off | 跳过 research；此时必须提供一个创意作为构建起点。 |
+| `--rounds N` | `3` | 停下来等待人工复核前，generator ⇄ evaluator 的最大轮数（通过至少需要 2 轮）。未指定时，趣味与外观的轮次会持续到通过或不再改进为止。与 `--resume` 一起使用可增加轮数。 |
+| `--skip-research` | off | 跳过市场调研（仍会查找顶级参考产品）；此时必须提供一个创意作为构建起点。 |
 | `--auto-idea` | off | 自动选用 research 推荐的方案，而不是询问用户。 |
 | `--auto-deploy` | off | 改变 evaluator 判定 PASS 之后的处理方式。 |
 | `--resume` | — | 继续一个已暂停的运行。 |

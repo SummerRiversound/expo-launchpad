@@ -4,6 +4,24 @@ Installed copies update only when `version` in `.claude-plugin/plugin.json` chan
 change to a shipped file (skills, templates, scripts, manifests, READMEs) bumps it and adds an
 entry here. The version lives in `plugin.json` only.
 
+## 0.1.3 — 2026-12-26
+- Four must-haves for every generated app or game (`docs/harness-protocol.md` §8, full text in the
+  `app-must-haves` skill): the repeated act is fun, the look holds up beside top products, usability
+  starts from the best existing versions, and nothing is reinvented.
+- Research and plan name at least five top products to start from and choose the fun in the repeated
+  act; design collects their real screens and a starting point for each interaction. The store clone
+  check is unchanged; proven interaction patterns are adopted, not avoided.
+- Generator: the repeated act gets its look, motion and feedback in the first sub-phase, and a failed
+  look may be redrawn instead of patched. The icon is no longer a bare letter by default.
+- Contract and evaluator: Fun and Look are standing criteria, checked in every run. The look is ranked
+  unlabelled against the reference screens and passes after two clear rounds in a row.
+- `max_rounds` no longer cuts the look short: unless you pass `--rounds`, rounds on fun and look go on,
+  restart once from a different top product after three rounds without improvement, and stop when that
+  does not help either (`rounds_fixed` in `config.md`).
+- A FAIL that ends the run stays a FAIL and stops at the human-review gate as "not at the bar yet",
+  also with `--auto-deploy`; it used to continue as a pass. `--resume --rounds N` buys more rounds,
+  also after a PASS you want to turn down.
+
 ## 0.1.2 — 2026-12-18
 - Listing: an icon, a category and tags in the marketplace entry, and keywords, license and
   homepage in the plugin manifest. Owner and author are SummerRiversound, and the marketplace

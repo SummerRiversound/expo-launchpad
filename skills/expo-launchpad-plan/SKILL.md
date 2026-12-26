@@ -13,7 +13,8 @@ on `kind`), maps the project directory structure, and advances the pipeline stat
 
 All file schemas (`config.md`, `state.md`, `pipeline-log.md`) are defined in
 `docs/harness-protocol.md` — refer to that document as the single source of truth. Do not redefine
-schemas here.
+schemas here. The PRD must carry its §8 (Must-Haves): the products it starts from, and the fun in the
+act users repeat most, both in the first version's scope.
 
 ---
 
@@ -45,7 +46,9 @@ take the first). If no spec file exists, abort with:
 
 Extract from the spec:
 
-- **Chosen Concept** — title, tagline, core mechanic / primary journey, differentiator
+- **Chosen Concept** — title, tagline, core mechanic / primary journey, fun, differentiator
+- **Competitor Summary** — the top products to start from, what to take from each, and what their low
+  reviews complain about
 - **Monetization hook** — one-line note only; the mechanism and any SDK/config are deferred to
   Phase B (never design monetization implementation here)
 - **Clone-Avoidance Check** — must read `SAFE` or `CLONE (resolved)`. If it reads anything else
@@ -117,7 +120,8 @@ Use the structure for the active `kind` below verbatim (section order and headin
 must be able to fill every section from the research spec and the Identity assignment above alone —
 no guessing required. If any required section cannot be filled from the spec, write a clearly
 marked placeholder (`<!-- TODO: needs input -->`) rather than omitting the section — downstream
-skills grep for section headings.
+skills grep for section headings. The starting points and the fun are never left as a placeholder:
+decide them here.
 
 Both templates share this header block:
 
@@ -140,6 +144,8 @@ Both templates share this header block:
 - **Genre:** <e.g. hyper-casual runner / tower defense / puzzle>
 - **One-line pitch:** <tagline from research spec>
 - **Core differentiator:** <differentiator from research spec>
+- **Starting points:** <at least five top products — what is taken from each, and which complaint about
+  it this game fixes>
 - **Target age group:** <target age band>
 
 ---
@@ -151,6 +157,13 @@ The core action the player repeats every 10–30 seconds, step by step.
 1. <step 1>
 2. <step 2>
 3. <step 3>
+
+### 2.1 Fun in the repeated act
+
+- **The act:** <the one act the player repeats most>
+- **Three kinds of fun it could carry:** <three different ones, e.g. impact, growth, surprise>
+- **Chosen:** <one, and why>
+- **First ten seconds / tenth time:** <the fun moment early on / what is still different the tenth time>
 
 ---
 
@@ -259,6 +272,11 @@ phases. If scope must expand, revise this PRD first.
 - Tablet-specific layout
 - Backend server / API
 
+The fun of the repeated act (its motion, feedback and sound) and the look never go on this list. If the
+chosen fun needs something listed above, such as playing with friends or things to collect, take its
+smallest form off the list; accounts, purchases and anything with a server cost stay the user's
+decision.
+
 ---
 
 ## 9. Project Structure
@@ -292,6 +310,8 @@ ui/                          # HUD widgets, overlays (menu/pause/gameOver/settin
 - **Target users:** <primary user segment>
 - **Primary value proposition:** <tagline from research spec>
 - **Core differentiator:** <differentiator from research spec>
+- **Starting points:** <at least five top products — what is taken from each, and which complaint about
+  it this app fixes>
 
 ---
 
@@ -307,6 +327,14 @@ Screen-by-screen walk-through of the main user flow(s), from the research spec's
 
 <Repeat for each additional journey the concept requires.>
 
+### Fun in the repeated act
+
+- **The act:** <the one act the user repeats most>
+- **Three kinds of fun it could carry:** <three different ones, e.g. a satisfying motion, a growing
+  collection, surprise>
+- **Chosen:** <one, and why>
+- **First ten seconds / tenth time:** <the fun moment early on / what is still different the tenth time>
+
 ---
 
 ## 3. Feature List
@@ -315,7 +343,8 @@ Screen-by-screen walk-through of the main user flow(s), from the research spec's
 |---|---|---|
 | <feature> | <one-line description> | MVP / Post-MVP |
 
-Post-MVP features must also appear in Scope Guard (§8) — do not implement them.
+Post-MVP features must also appear in Scope Guard (§8) — do not implement them. The fun of the
+repeated act and the look are always MVP.
 
 ---
 
@@ -377,6 +406,11 @@ phases. If scope must expand, revise this PRD first.
 - Locales beyond `default_language`
 - Tablet-specific/responsive-web layout
 - Any backend beyond the minimal API the §3 Feature List requires
+
+The fun of the repeated act (its motion and feedback) and the look never go on this list. If the
+chosen fun needs something listed above, such as playing with friends or things to collect, take its
+smallest form off the list; accounts, purchases and anything with a server cost stay the user's
+decision.
 
 ---
 

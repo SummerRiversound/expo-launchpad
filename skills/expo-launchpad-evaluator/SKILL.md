@@ -1,23 +1,24 @@
 ---
 name: expo-launchpad-evaluator
-description: Phase A, step 6 — skeptical QA. Run the app, watch it, then judge against the contract. Default = functional check; --strict adds quality scoring and an edge-case sweep.
+description: Phase A, step 6 — skeptical QA. Run the app, watch it, then judge against the contract. Default = functional check plus the fun and look check; --strict adds quality scoring and an edge-case sweep.
 argument-hint: ""
-allowed-tools: [Agent, Read, Write, Edit, Bash, Glob, Grep]
+allowed-tools: [Agent, Read, Write, Edit, Bash, Glob, Grep, WebSearch, WebFetch]
 ---
 
 # expo-launchpad-evaluator
 
 Phase A, step 6 of the expo-launchpad pipeline. Skeptical QA gate that decides PASS or FAIL against
-the negotiated contract. Default mode runs the functional check (6.1) only; `--strict` adds
-quality scoring (6.2) and an agent-team edge-case sweep (6.3).
+the negotiated contract. Default mode runs the functional check (6.1) only, which includes the fun
+and look check (Step 10); `--strict` adds quality scoring (6.2) and an agent-team edge-case sweep
+(6.3).
 
 All file schemas (`config.md`, `state.md`, `contract.md`, `handoff/round-N-gen.md`,
 `feedback/round-N-qa.md`, `build-log.md`/`pipeline-log.md`) and the phase transition table are
 defined in `docs/harness-protocol.md` — that document is the single source of truth (§2 for
 `state.md`; §3 for `contract.md`; §4 for handoff layout; §5 for feedback layout; §6 for log
-schemas; §7 for the `evaluator → generator` / `evaluator → paused` transitions). Do not redefine
-schemas here. Every platform-robustness pattern (R1–R11) is defined once in `docs/app-gotchas.md`
-— cite it; do not restate the patterns.
+schemas; §7 for the `evaluator → generator` / `evaluator → paused` transitions; §8 for the
+must-haves). Do not redefine schemas here. Every platform-robustness pattern (R1–R11) is defined
+once in `docs/app-gotchas.md` — cite it; do not restate the patterns.
 
 ---
 
@@ -58,7 +59,7 @@ Before any check, load:
 1. `"$ROOT/docs/harness/state.md"` — extract `current_round` (integer ≥ 1) and confirm
    `next_role: evaluator`.
 2. `"$ROOT/docs/harness/config.md"` — extract `app_slug`, `kind`, `strict_mode` (bool),
-   `max_rounds` (int), `auto_deploy` (bool), `default_language`.
+   `max_rounds` (int), `rounds_fixed` (bool, missing means false), `auto_deploy` (bool), `default_language`.
 3. `"$ROOT/docs/harness/contract.md"` — parse `## Mandatory Hard Gates`,
    `## Platform-Robustness Gates`, and `## Functional Criteria`. Confirm `## Status: AGREED` is
    present; if missing, abort with:
@@ -179,6 +180,7 @@ Verify the `## Platform-Robustness Gates` from `contract.md` / `docs/app-gotchas
 inside `<app_slug>/`:
 
 ```bash
+# kind: app keeps its audio/haptics helpers under services/ — check R1/R2 there instead of game/systems/
 # R1 audio (kind:game, or any project using expo-audio): pooled + guarded
 ls game/systems/audioSystem.ts 2>/dev/null && grep -c "createAudioPlayer" game/systems/audioSystem.ts
 grep -n "try" game/systems/audioSystem.ts 2>/dev/null | grep -q . || echo "CHECK: audio calls not wrapped in try/catch"
@@ -309,6 +311,52 @@ While the app is running:
 
 Any crash, blank screen, or console error is a Hard Gate failure (contract gate 8).
 
+### Step 10 — Fun and look (`docs/harness-protocol.md` §8)
+
+**Mandatory, like Step 9.** These are the contract's Fun and Look criteria.
+
+**Fun.** Do the PRD's repeated act in the running app ten times, saving a quick burst of screenshots
+the first and the tenth time (`round-<N>-ios-act-<k>.png`). Check that the chosen kind of fun shows
+within the first ten seconds, that something is still different the tenth time, and that the
+effect never holds up the next tap. Record what actually happened in the `Fun` evidence row; "nothing happens beyond the
+state change" is a FAIL.
+
+**Starting points.** Go through the interaction table in the design doc's `## References`. Do each
+interaction in the running app and compare it with the product it starts from. Then list code the
+build wrote by hand although an Expo feature or a maintained library covers it. A row that is
+clearly worse than its starting point, or such code with no reason given, is a FAIL naming the row.
+
+**Look.** Have it ranked by someone who does not know which screens are ours:
+
+1. Screenshot the remaining main screens too, with an empty and an error state. Fetch
+   screens from the design doc's `## References` links for every product there that has no `ref-*.png`.
+2. Copy ours and the references under neutral names in random order, and keep the printed key to
+   yourself:
+   ```bash
+   T="$(mktemp -d)"; i=0
+   ls "$ROOT"/docs/harness/screenshots/ref-*.png "$ROOT"/docs/harness/screenshots/round-<N>-ios-*.png \
+     | grep -v -E '/round-[0-9]+-ios-act-[^/]*$' | sort -R | while read -r f; do i=$((i+1)); cp "$f" "$T/$i.png"; echo "$i $f"; done; echo "$T"
+   ```
+3. Spawn one **fresh** agent via `Agent`, new every round, and give it only that folder: rank the
+   screens from strongest to weakest judging the app screen itself (ignore store captions, device
+   frames and image size), and name every screen that reads as a prototype, a mockup or AI-made, with
+   the reason. Do not tell it which are ours, that some are, or what earlier rounds said.
+   Then give the same agent the first-time `act` burst, in order, in a second folder: does this motion
+   read as finished, or stiff, missing or prototype-like? Open the icon and splash yourself: a bare
+   letter, a stock shape or placeholder art counts as such a remark.
+4. The round is **clear** when the weakest screen is not ours and nothing of ours, motion, icon and
+   splash included, was called a prototype, a mockup or AI-made. Record `clear` or `not clear`, our best and worst rank, and the
+   remarks in the `Look` evidence row.
+5. The Look criterion passes when this round **and** the previous round's `Look` row are clear.
+   Otherwise it fails, and `## Failed Criteria` lists the three weakest things, each with the
+   reference screen to measure it against. That holds for a first clear round too: fix those three,
+   then confirm.
+6. If the last three rounds brought no improvement (§8), and there was no restart yet, write `restart
+   from <a different top product>` instead of patching the same direction again.
+
+No reference screens at all means the Look criterion has no evidence, which is a FAIL, not a skip.
+An AI reviewer is not a person: write "passed our check", never "users like it".
+
 ---
 
 ## 6.2 Quality Scoring (`--strict` only)
@@ -320,7 +368,7 @@ Score the app/game on four axes, each 0–10:
 | Axis | What to assess |
 |---|---|
 | **Feel / polish** | Responsiveness, animation/transition quality, feedback on actions, audio cues (`kind: game`: game feel/juice; `kind: app`: interaction feel) |
-| **Originality** | Freshness relative to competitors identified in the research phase |
+| **Originality** | Level with the best competitors identified in the research phase, better where their users complain, plus elements of its own. A proven pattern taken over costs nothing; being different but worse does |
 | **Craft** | Code quality, absence of jank, visual polish, consistent use of `ui/designTokens.ts` |
 | **Functionality** | All contract criteria met, no edge-case breakage observed |
 
@@ -370,16 +418,24 @@ After completing all applicable sections (6.1, and 6.2 + 6.3 if `--strict`), wri
 ### Determine verdict
 
 - **PASS** if and only if:
-  - All 6.1 Mandatory Hard Gates pass AND all 6.1 Functional Criteria verified with evidence.
+  - All 6.1 Mandatory Hard Gates pass AND all 6.1 Functional Criteria verified with evidence, all of
+    Step 10 included.
   - If `--strict`: 6.2 weighted score ≥ threshold AND all six 6.3 agents report PASS.
 - **FAIL** if any Hard Gate fails, any functional criterion lacks evidence, or (when `--strict`)
   6.2 score is below threshold or any 6.3 agent reports FAIL.
 
 ### max_rounds check
 
-Before writing the verdict, check: if `current_round == max_rounds`, force the judgment. Do not
-return FAIL regardless of results — write the verdict on the current state, record the
-forced-advance note in the feedback file, and proceed with the same PASS-path transitions below.
+`max_rounds` and the stuck rule in `docs/harness-protocol.md` §8 keep the generator⇄evaluator loop
+from running forever. They end the run, not the standard. If `current_round >= max_rounds`:
+
+- **PASS** — the normal PASS path below.
+- **FAIL, only on Step 10 checks, with `rounds_fixed: false`, and the look is not stuck twice** — an
+  ordinary FAIL: go on with the next round. Work out "stuck twice" from the `Look` rows and the
+  `restart from` lines of the earlier feedback files.
+- **Any other FAIL ends the run** — keep `FAIL` in the feedback file. Start `## Failed Criteria` with "Not at the bar yet",
+  what is still weakest, and where to resume. Then take the human-review pause below, even when
+  `auto_deploy: true`. Never report it as a pass.
 
 ### Write feedback/round-N-qa.md
 
@@ -393,15 +449,15 @@ Create `"$ROOT/docs/harness/feedback/round-<N>-qa.md"` following the layout in
 Never leave placeholder text. Every criterion must have a real command output or screenshot path
 as evidence.
 
-### Update state.md (PASS, or forced advance at max_rounds)
+### Update state.md (PASS, or a FAIL that ends the run)
 
 On PASS, the app/game has been built and passed QA. Read `auto_deploy` from
 `"$ROOT/docs/harness/config.md"` — it decides whether Phase A stops at a **human-approval gate** or
 terminates on its own, since Phase A has no admob/build/deploy skill yet (per
 `docs/harness-protocol.md` §7's Phase B seam note) and there is nothing further to dispatch to
-either way.
+either way. A FAIL that ends the run always takes the human-approval gate.
 
-**Default (`auto_deploy: false`) — pause for human review.**
+**Default (`auto_deploy: false`), and any FAIL that ends the run — pause for human review.**
 
 ```yaml
 status: paused
@@ -412,23 +468,43 @@ updated_at: "<ISO-8601 UTC now>"
 ```
 
 Leave `current_round`, `created_at`, and `resume_attempts` unchanged. The evaluator's job ends at
-recording the PASS; a future `expo-launchpad-resume` is responsible for recognizing this state
-(current_phase `evaluator`, a PASS on record) and finalizing `status: completed` on `--resume`.
+recording the verdict; a future `expo-launchpad-resume` is responsible for recognizing this state
+(current_phase `evaluator`, next_role `evaluator`) and finalizing `status: completed` on `--resume`,
+or starting another round if the user raised `max_rounds` after a FAIL.
 
-Print a review checklist for the user, in `default_language` (translate the following template;
-an example Korean rendering follows):
+On PASS, print a review checklist for the user, in `default_language` (translate the following
+template; an example Korean rendering follows):
 
 > Build + QA passed. **Before anything else, check it yourself:** `cd <app_slug> && npx expo
 > start`, then review the QA screenshots in `docs/harness/screenshots/` and
-> `docs/harness/feedback/round-<N>-qa.md`. Run `/expo-launchpad --resume` when satisfied.
+> `docs/harness/feedback/round-<N>-qa.md`. Whether it is fun and looks right is your call: if not, run
+> `/expo-launchpad --resume --rounds <a number above current_round>` and say what to improve. Run
+> `/expo-launchpad --resume` when satisfied.
 
 Korean rendering (when `default_language: ko`):
 
 > 빌드 + QA 통과. **직접 확인하세요:** `cd <app_slug> && npx expo start` 로 실행하고,
 > `docs/harness/screenshots/` 의 QA 스크린샷과 `docs/harness/feedback/round-<N>-qa.md` 를 확인하세요.
-> 만족하면 `/expo-launchpad --resume` 를 실행하세요.
+> 재미와 보기 좋은지는 직접 판단해 주세요. 아쉬우면
+> `/expo-launchpad --resume --rounds <current_round보다 큰 수>` 와 함께 고칠 점을 적고, 만족하면 `/expo-launchpad --resume` 를 실행하세요.
 
-**`auto_deploy: true` — terminate, no pause.** `status: completed` is a real terminal state: the
+On a FAIL that ends the run, print this instead:
+
+> **Not at the bar yet** — stopped after <current_round> rounds. Still weakest: <up to three items>.
+> See it yourself with `cd <app_slug> && npx expo start`; details are in
+> `docs/harness/feedback/round-<N>-qa.md`. To keep going, run
+> `/expo-launchpad --resume --rounds <a number above current_round>`. To take the build as it is, run
+> `/expo-launchpad --resume`.
+
+Korean rendering (when `default_language: ko`):
+
+> **아직 기준에 못 미쳐요** — <current_round>라운드에서 멈췄습니다. 가장 약한 곳: <최대 세 가지>.
+> `cd <app_slug> && npx expo start` 로 직접 보고, 자세한 내용은
+> `docs/harness/feedback/round-<N>-qa.md` 를 확인하세요. 더 진행하려면
+> `/expo-launchpad --resume --rounds <current_round보다 큰 수>`, 지금 상태로 받으려면
+> `/expo-launchpad --resume` 를 실행하세요.
+
+**PASS with `auto_deploy: true` — terminate, no pause.** `status: completed` is a real terminal state: the
 orchestrator's dispatch loop (`skills/expo-launchpad/SKILL.md`) exits as soon as it sees
 `status: completed` and never re-dispatches `next_role`. Do not leave `status: running` here —
 `next_role: evaluator` unchanged plus a running status would make the dispatch loop invoke this
@@ -460,7 +536,7 @@ Korean rendering (when `default_language: ko`):
 
 ### Update state.md (FAIL)
 
-On FAIL (and `current_round < max_rounds`), update `"$ROOT/docs/harness/state.md"` per protocol §2
+On a FAIL that does not end the run, update `"$ROOT/docs/harness/state.md"` per protocol §2
 and the `evaluator → generator` transition in §7. Increment `current_round` and set
 `status: running` atomically:
 
@@ -492,8 +568,9 @@ Append one row to `"$ROOT/docs/harness/pipeline-log.md"` per protocol §6:
 | <ISO-8601 UTC now> | evaluator | PASS/FAIL | round <N>; next: evaluator (paused)/generator/completed |
 ```
 
-When the PASS path pauses for the human-review gate (default, `auto_deploy: false`), additionally
-append a `pause` event row:
+When the run pauses for the human-review gate (PASS with `auto_deploy: false`, or a FAIL
+that ends the run), additionally append a `pause` event row — for the FAIL, the note reads
+`manual_action: not at the bar yet — <weakest>`:
 
 ```
 | <ISO-8601 UTC now> | evaluator | pause | manual_action: run/approve the built app before finishing |
@@ -513,7 +590,7 @@ event row:
 - If `contract.md` is missing or has no `## Status: AGREED`, abort immediately.
 - If `handoff/round-<N>-gen.md` is missing, abort with a clear message; do not set a FAIL
   verdict — the generator has not run yet.
-- If the simulator cannot be booted (headless CI), document the failure, skip Step 9, and set the
-  verdict to FAIL with fix: "boot a simulator and complete Step 9."
+- If the simulator cannot be booted (headless CI), document the failure, skip Steps 9 and 10, and
+  set the verdict to FAIL with fix: "boot a simulator and complete Steps 9 and 10."
 - If any agent in 6.3 returns an error (not FAIL, but a tool error), retry once, then count it as
   FAIL with note "agent error — retry required."
