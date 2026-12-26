@@ -272,7 +272,10 @@ phases. If scope must expand, revise this PRD first.
 - Tablet-specific layout
 - Backend server / API
 
-The fun of the repeated act (its motion, feedback and sound) and the look never go on this list.
+The fun of the repeated act (its motion, feedback and sound) and the look never go on this list. If the
+chosen fun needs something listed above, such as playing with friends or things to collect, take its
+smallest form off the list; accounts, purchases and anything with a server cost stay the user's
+decision.
 
 ---
 
@@ -404,7 +407,10 @@ phases. If scope must expand, revise this PRD first.
 - Tablet-specific/responsive-web layout
 - Any backend beyond the minimal API the §3 Feature List requires
 
-The fun of the repeated act (its motion and feedback) and the look never go on this list.
+The fun of the repeated act (its motion and feedback) and the look never go on this list. If the
+chosen fun needs something listed above, such as playing with friends or things to collect, take its
+smallest form off the list; accounts, purchases and anything with a server cost stay the user's
+decision.
 
 ---
 

@@ -2,7 +2,7 @@
 name: expo-launchpad-generator
 description: Phase A, step 5 — build the Expo app/game in 3 gated sub-phases (scaffold+core with the repeated act already fun → systems+features → remaining UI+content), branched by kind (app|game). Each sub-phase ends with a HARD GATE (tsc --noEmit + expo lint + jest) before advancing; round N>1 fixes only the listed evaluator failures.
 argument-hint: ""
-allowed-tools: [Agent, Read, Write, Edit, Bash, Glob, Grep]
+allowed-tools: [Agent, Read, Write, Edit, Bash, Glob, Grep, WebSearch, WebFetch]
 ---
 
 # expo-launchpad-generator
@@ -90,7 +90,8 @@ When `current_round` is greater than 1:
    exception to "smallest":** redo each listed weak point as far as it takes to hold up beside the
    reference named with it, redrawing or rebuilding the screen if needed. If the feedback says to
    restart from a different top product, drop the current direction: first revise the design doc
-   (`## References`, tokens, art direction) from that product, then rebuild the look from it. Keep
+   (`## References`, tokens, art direction) from that product, save its real screens as
+   `"$ROOT/docs/harness/screenshots/ref-<product>-<n>.png"` with their links, then rebuild the look from it. Keep
    the logic, tests and gates that already pass.
 4. If `"$ROOT/docs/harness/feedback/round-<N-1>-qa.md"` does not exist, abort with:
    `expo-launchpad-generator: feedback file for round <N-1> not found — cannot determine fixes`.

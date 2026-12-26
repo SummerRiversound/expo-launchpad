@@ -109,8 +109,8 @@ generator はゲート付きの3つのサブフェーズ（`6a` → `6b` → `6c
 | `--kind app\|game` | `app` | 何を作るか。 |
 | `--engine skia` | `skia` | レンダーエンジン（ゲームのみ）。 |
 | `--strict` | off | evaluator に品質スコアリングとエッジケースの洗い出しを追加する。 |
-| `--rounds N` | `3` | 人のレビューのために停止するまでの generator ⇄ evaluator の最大ラウンド数。`--resume` と併用するとラウンドを追加できます。 |
-| `--skip-research` | off | research をスキップする。この場合、構築元となるアイデアが必須。 |
+| `--rounds N` | `3` | 人のレビューのために停止するまでの generator ⇄ evaluator の最大ラウンド数（合格には最低 2）。指定しない場合、楽しさと見た目のラウンドは合格するか改善が止まるまで続きます。`--resume` と併用するとラウンドを追加できます。 |
+| `--skip-research` | off | 市場調査をスキップする（参考にするトップ製品は調べる）。この場合、構築元となるアイデアが必須。 |
 | `--auto-idea` | off | ユーザーに尋ねる代わりに、research が推奨したコンセプトを自動選択する。 |
 | `--auto-deploy` | off | evaluator の PASS 後の処理方法が変わる。 |
 | `--resume` | — | 一時停止した実行を再開する。 |

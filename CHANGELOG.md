@@ -15,8 +15,12 @@ entry here. The version lives in `plugin.json` only.
   look may be redrawn instead of patched. The icon is no longer a bare letter by default.
 - Contract and evaluator: Fun and Look are standing criteria, checked in every run. The look is ranked
   unlabelled against the reference screens and passes after two clear rounds in a row.
-- A FAIL at `max_rounds` stays a FAIL and stops at the human-review gate as "not at the bar yet", also
-  with `--auto-deploy`; it used to continue as a pass. `--resume --rounds N` buys more rounds.
+- `max_rounds` no longer cuts the look short: unless you pass `--rounds`, rounds on fun and look go on,
+  restart once from a different top product after three rounds without improvement, and stop when that
+  does not help either (`rounds_fixed` in `config.md`).
+- A FAIL that ends the run stays a FAIL and stops at the human-review gate as "not at the bar yet",
+  also with `--auto-deploy`; it used to continue as a pass. `--resume --rounds N` buys more rounds,
+  also after a PASS you want to turn down.
 
 ## 0.1.2 — 2026-12-18
 - Listing: an icon, a category and tags in the marketplace entry, and keywords, license and

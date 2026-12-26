@@ -62,7 +62,8 @@ gracefully (silent audio, no-op haptic, fallback UI) — the app stays usable.
   latency and avoids gesture-recognition jank on frequent taps/drags.
 - **`SafeAreaView` + responsive HUD**: wrap every screen/overlay in `SafeAreaView`; cap content and
   dialog width (max-width) so notches, tablets, and landscape don't clip or over-stretch the UI.
-- **Block input during splash/transitions** so a stray tap doesn't fall through into the next screen.
+- **Block input during splash/screen changes** so a stray tap doesn't fall through into the next
+  screen. Keep it that short, and never block the repeated act for an effect.
 
 ## Accessibility & safety
 

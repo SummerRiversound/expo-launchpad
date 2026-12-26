@@ -107,8 +107,8 @@ The generator builds in 3 gated sub-phases (`6a` → `6b` → `6c`), each gated 
 | `--kind app\|game` | `app` | What to build. |
 | `--engine skia` | `skia` | Render engine (game only). |
 | `--strict` | off | Adds quality scoring and an edge-case sweep to the evaluator. |
-| `--rounds N` | `3` | Max generator ⇄ evaluator rounds before the run stops for your review. Add it to `--resume` for more rounds. |
-| `--skip-research` | off | Skips research; requires an idea to build from. |
+| `--rounds N` | `3` | Max generator ⇄ evaluator rounds before the run stops for your review; a PASS needs at least 2. Unless you set it, rounds on fun and look go on until they pass or stop improving. Add it to `--resume` for more rounds. |
+| `--skip-research` | off | Skips market research (top reference products are still looked up); requires an idea to build from. |
 | `--auto-idea` | off | Auto-picks a research-recommended concept instead of asking. |
 | `--auto-deploy` | off | Changes how an evaluator PASS resolves. |
 | `--resume` | — | Continues a paused run. |

@@ -50,7 +50,7 @@ Otherwise (`status: paused`), continue below.
 ## Which pause is this?
 
 Per `docs/harness-protocol.md` §7, the evaluator's human-review gate (a PASS unless `auto_deploy`, or
-a FAIL at `max_rounds`) is the **only** place in Phase A that pauses the pipeline for a human to
+a FAIL that ends the run) is the **only** place in Phase A that pauses the pipeline for a human to
 approve finished work — `expo-launchpad-evaluator` writes this exact combination there:
 `current_phase: evaluator`, `next_role: evaluator`, `pause_reason: manual_action`. The other
 `pause_reason: manual_action` writes in this pipeline from research's unresolved clone-avoidance
@@ -64,7 +64,8 @@ trusted to tell that abort apart from the terminal case. The field that actually
 - **Terminal case** — `pause_reason: manual_action` AND `next_role: evaluator` (with
   `current_phase: evaluator`): the evaluator's human-review gate. Read `max_rounds` from
   `docs/harness/config.md` and `## Verdict` from `docs/harness/feedback/round-<current_round>-qa.md`:
-  - Verdict FAIL and `max_rounds` > `current_round` — the user raised the budget. Handle per
+  - Verdict FAIL and `max_rounds` > `current_round` — the user raised the budget (the
+    orchestrator has already rewritten a PASS the user turned down as a FAIL). Handle per
     **Another round** below.
   - Anything else — handle per **Terminal case** below.
 - **Otherwise** — any other paused state (a manual_action pause recorded by research/plan/design/

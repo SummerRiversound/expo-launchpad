@@ -130,6 +130,9 @@ Every contract includes these two, whatever the PRD says (`docs/harness-protocol
 - **Look** — two rounds in a row are clear in the evaluator's unlabelled ranking against the design
   doc's reference screens (screenshots + the reviewer's ranking).
 
+The evaluator also checks each row of the design doc's interaction table against its starting point
+(Step 10); that needs no criterion of its own.
+
 ### Writing Functional Criteria
 
 Read the PRD sections carefully, branching on `kind`:

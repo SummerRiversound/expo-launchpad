@@ -41,7 +41,7 @@ Key-to-file mapping follows the `config.md` schema in `docs/harness-protocol.md`
 - `--kind` → `kind: app` or `kind: game`
 - `--engine` → `engine: skia` (or an alternative); ignored by later skills unless `kind: game`
 - `--strict` → `strict_mode: true`
-- `--rounds N` → `max_rounds: N`. A PASS needs at least 2 rounds, since the look is confirmed by a second
+- `--rounds N` → `max_rounds: N` and `rounds_fixed: true`. A PASS needs at least 2 rounds, since the look is confirmed by a second
   clear round (`docs/harness-protocol.md` §8)
 - `--skip-research` → `skip_research: true` — the research skill still runs; it decides internally
   how to honor the flag
@@ -72,6 +72,7 @@ docs/harness/handoff/
 docs/harness/feedback/
 docs/harness/specs/
 docs/harness/plans/
+docs/harness/screenshots/
 ```
 
 ### 2. Write `docs/harness/config.md`
@@ -86,7 +87,7 @@ Write the full schema from `docs/harness-protocol.md` §1, populating it from th
 - `kind`, `engine` — from `--kind`/`--engine` (defaults `app`/`skia`).
 - `default_language` — detected per Argument Parsing above.
 - `orientation` — `portrait` (default; the plan phase may revise it).
-- `strict_mode`, `max_rounds`, `skip_research`, `auto_idea`, `auto_deploy` — from flags (defaults
+- `strict_mode`, `max_rounds`, `rounds_fixed`, `skip_research`, `auto_idea`, `auto_deploy` — from flags (defaults
   per the table above).
 - `credentials_dir` — leave `""`. Never hard-code a company, developer, or signing identity here —
   Phase A collects no signing credentials at all; that is a future Phase B concern.
@@ -161,9 +162,13 @@ If `--resume` is passed as an argument, first verify that `docs/harness/state.md
 does not exist, abort with: "Nothing to resume — no state.md found. Run without --resume to start
 a new pipeline."
 
-If `--rounds N` was passed with `--resume`, first set `max_rounds: N` in `docs/harness/config.md` (a
-targeted `Edit`): this is how the user buys more rounds for a build that is not at the bar yet. If N is not above the
-`max_rounds` already there, stop and ask for a higher number — resuming would close the run instead.
+If `--rounds N` was passed with `--resume`, first set `max_rounds: N` and
+`rounds_fixed: true` in `docs/harness/config.md` (a targeted `Edit`): this is how the user buys more
+rounds. If N is not above `current_round` in `state.md`, stop and ask for a higher number — resuming
+would close the run instead. If the run is paused at the evaluator's gate and
+`docs/harness/feedback/round-<current_round>-qa.md` says PASS, the user is turning that build down:
+take what to improve from the arguments or ask, then rewrite its verdict to FAIL with those points
+under `## Failed Criteria`, marked "the user's call".
 
 Then skip all bootstrap and dispatch logic and delegate immediately to the resume skill:
 

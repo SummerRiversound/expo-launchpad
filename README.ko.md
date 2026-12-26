@@ -108,8 +108,8 @@ generator는 게이트가 걸린 3개의 서브 단계(`6a` → `6b` → `6c`)�
 | `--kind app\|game` | `app` | 무엇을 만들지. |
 | `--engine skia` | `skia` | 렌더 엔진(게임 전용). |
 | `--strict` | off | evaluator에 품질 스코어링과 엣지 케이스 스윕을 추가합니다. |
-| `--rounds N` | `3` | 사람의 검토를 위해 멈추기 전까지의 generator ⇄ evaluator 최대 라운드 수. `--resume`과 함께 쓰면 라운드를 늘립니다. |
-| `--skip-research` | off | research를 건너뜁니다; 빌드할 아이디어가 필수입니다. |
+| `--rounds N` | `3` | 사람의 검토를 위해 멈추기 전까지의 generator ⇄ evaluator 최대 라운드 수(통과하려면 최소 2). 직접 정하지 않으면 재미와 디자인은 통과하거나 더 나아지지 않을 때까지 이어집니다. `--resume`과 함께 쓰면 라운드를 늘립니다. |
+| `--skip-research` | off | 시장 조사를 건너뜁니다(기준으로 삼을 최고 제품은 찾아봅니다); 빌드할 아이디어가 필수입니다. |
 | `--auto-idea` | off | 사용자에게 묻는 대신 research가 추천한 컨셉을 자동으로 선택합니다. |
 | `--auto-deploy` | off | evaluator의 PASS 처리 방식이 달라집니다. |
 | `--resume` | — | 중단된 실행을 이어서 진행합니다. |
