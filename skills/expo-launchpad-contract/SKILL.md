@@ -13,7 +13,7 @@ Functional Criteria), and marks the contract AGREED before handing off to the ge
 
 All file schemas (`config.md`, `state.md`, `contract.md`) are defined in
 `docs/harness-protocol.md` — refer to that document as the single source of truth. Do not redefine
-schemas here.
+schemas here. Its §8 (Must-Haves) supplies two standing Functional Criteria, Fun and Look.
 
 ---
 
@@ -120,6 +120,16 @@ Per-app/game acceptance criteria derived from the PRD. Each criterion must be ve
 - **Code path** — a named file + function/component that implements the behaviour, plus a test that
   exercises it.
 
+### Standing criteria: Fun and Look
+
+Every contract includes these two, whatever the PRD says (`docs/harness-protocol.md` §8):
+
+- **Fun** — in the running app, the repeated act named in the PRD's §2 gives its chosen kind of fun
+  within the first ten seconds, and something is still different the tenth time (screenshots of the
+  act, first and tenth time).
+- **Look** — two rounds in a row are clear in the evaluator's unlabelled ranking against the design
+  doc's reference screens (screenshots + the reviewer's ranking).
+
 ### Writing Functional Criteria
 
 Read the PRD sections carefully, branching on `kind`:
@@ -141,10 +151,10 @@ Read the PRD sections carefully, branching on `kind`:
 | §6 Navigation Map | Route reachability checks |
 
 Criteria that are NOT verifiable (e.g. "the app feels polished") must be rewritten as observable
-checks or removed. Every criterion that references a timing threshold must cite a concrete number
+checks or removed — never remove Fun or Look: their check is the one above. Every criterion that references a timing threshold must cite a concrete number
 (e.g. "responds within 100 ms" not "responds quickly").
 
-Aim for 5–10 Functional Criteria. More is not better — specificity is.
+Aim for 5–10 Functional Criteria, Fun and Look included. More is not better — specificity is.
 
 ### Anti-stub rule
 
@@ -176,7 +186,7 @@ When `strict_mode` is `false` or absent:
 2. Write `docs/harness/contract.md` with:
    - The 8 Mandatory Hard Gates verbatim (from `docs/harness-protocol.md` §3).
    - The Platform-Robustness Gates R1–R11 (R8 marked deferred to Phase B).
-   - 5–10 Functional Criteria derived from the PRD.
+   - 5–10 Functional Criteria derived from the PRD, Fun and Look included.
 3. Self-review each Functional Criterion for verifiability.
 4. Mark the contract `## Status: AGREED` in the same pass.
 5. Update `state.md` and hand off to the generator phase.
@@ -191,7 +201,7 @@ When `strict_mode: true` in `config.md`, or when the skill is invoked with `--st
    - **Concrete verification method** — does the criterion name a specific shell command (with
      expected exit code or output), a labelled screenshot, or a named file + function/component +
      test? Vague language like "works correctly" or "looks good" must be rewritten with a
-     measurable check.
+     measurable check (the Fun and Look criteria already carry theirs).
    - **Concrete numbers** — every timing, count, or threshold must cite a real value (e.g.
      "responds within 100 ms", "≥ 3 enemy types", "score increments by 10 per obstacle"). Relative
      terms ("quickly", "several", "enough") must be replaced.
@@ -242,7 +252,7 @@ the underlying patterns.
 ## Functional Criteria
 
 <5–10 criteria derived from the PRD, each verifiable by a specific command, screenshot, or named
-file+test.>
+file+test. Two of them are always the Fun and Look criteria.>
 
 ## Status: AGREED
 ```

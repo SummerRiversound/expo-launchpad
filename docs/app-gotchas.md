@@ -130,4 +130,6 @@ gracefully (silent audio, no-op haptic, fallback UI) — the app stays usable.
   (deferred) for an app with no ad SDK or third-party tracking.
 - **Don't cold-prompt for notifications** before the user has a clear, understood reason.
 - **Avoid clone silhouettes** — steer clear of visual designs/palettes that read as a copy of a
-  well-known app (4.3 Design Spam / minimum functionality).
+  well-known app (4.3 Design Spam / minimum functionality). This is about name, icon, art, characters
+  and palette; proven layouts, gestures and the order of common actions are there to be adopted
+  (`docs/harness-protocol.md` §8).

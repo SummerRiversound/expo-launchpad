@@ -95,7 +95,7 @@ Claude Code 플러그인입니다. 게이트가 걸린 단계별로 기획하고
 | contract | hard gate와 functional criteria를 협의합니다; `AGREED` 상태가 되기 전까지 generator는 시작하지 않습니다. |
 | generator | 게이트가 걸린 서브 단계로 앱을 빌드합니다. |
 | evaluator | 시뮬레이터에서 앱을 실행하고, 핵심 플로우를 조작하고, 스크린샷을 살펴본 뒤 판정합니다. |
-| human-review | 실행이 완료되기 전, 사람이 PASS를 검토할 때까지 대기합니다. |
+| human-review | 실행이 완료되기 전, 사람이 PASS를 검토할 때까지 대기합니다. 라운드를 다 쓰고도 기준에 못 미친 빌드도 여기서 멈춥니다. |
 
 generator는 게이트가 걸린 3개의 서브 단계(`6a` → `6b` → `6c`)로 빌드하며, 각 단계는
 `tsc --noEmit` + `expo lint` + `jest`로 게이트됩니다. FAIL이 나오면 evaluator는 실행을 다음
@@ -108,7 +108,7 @@ generator는 게이트가 걸린 3개의 서브 단계(`6a` → `6b` → `6c`)�
 | `--kind app\|game` | `app` | 무엇을 만들지. |
 | `--engine skia` | `skia` | 렌더 엔진(게임 전용). |
 | `--strict` | off | evaluator에 품질 스코어링과 엣지 케이스 스윕을 추가합니다. |
-| `--rounds N` | `3` | 강제 판정 전까지의 generator ⇄ evaluator 최대 라운드 수. |
+| `--rounds N` | `3` | 사람의 검토를 위해 멈추기 전까지의 generator ⇄ evaluator 최대 라운드 수. `--resume`과 함께 쓰면 라운드를 늘립니다. |
 | `--skip-research` | off | research를 건너뜁니다; 빌드할 아이디어가 필수입니다. |
 | `--auto-idea` | off | 사용자에게 묻는 대신 research가 추천한 컨셉을 자동으로 선택합니다. |
 | `--auto-deploy` | off | evaluator의 PASS 처리 방식이 달라집니다. |

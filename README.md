@@ -95,7 +95,7 @@ generated code → skeptical evaluator on a simulator. No screen was hand-design
 | contract | Negotiates the hard gates and functional criteria; the generator won't start until it's `AGREED`. |
 | generator | Builds the app in gated sub-phases. |
 | evaluator | Runs the app on a simulator, drives the core flow, and studies screenshots before judging. |
-| human-review | Pauses for a human to review a PASS before the run completes. |
+| human-review | Pauses for a human to review a PASS before the run completes, or a build that is not at the bar yet when the rounds run out. |
 
 The generator builds in 3 gated sub-phases (`6a` → `6b` → `6c`), each gated by `tsc --noEmit` +
 `expo lint` + `jest`. On a FAIL, the evaluator sends the run back for another round.
@@ -107,7 +107,7 @@ The generator builds in 3 gated sub-phases (`6a` → `6b` → `6c`), each gated 
 | `--kind app\|game` | `app` | What to build. |
 | `--engine skia` | `skia` | Render engine (game only). |
 | `--strict` | off | Adds quality scoring and an edge-case sweep to the evaluator. |
-| `--rounds N` | `3` | Max generator ⇄ evaluator rounds before a forced judgment. |
+| `--rounds N` | `3` | Max generator ⇄ evaluator rounds before the run stops for your review. Add it to `--resume` for more rounds. |
 | `--skip-research` | off | Skips research; requires an idea to build from. |
 | `--auto-idea` | off | Auto-picks a research-recommended concept instead of asking. |
 | `--auto-deploy` | off | Changes how an evaluator PASS resolves. |

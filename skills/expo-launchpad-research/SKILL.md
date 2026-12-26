@@ -1,6 +1,6 @@
 ---
 name: expo-launchpad-research
-description: Phase A research — kind-aware market/genre (game) or category/competitor (app) discovery, concept proposal via AskUserQuestion, a store clone-avoidance check (App Store 4.3 / Google Play impersonation), and the research spec write-up.
+description: Phase A research — kind-aware market/genre (game) or category/competitor (app) discovery, concept proposal via AskUserQuestion, top reference products to start from, a store clone-avoidance check (App Store 4.3 / Google Play impersonation), and the research spec write-up.
 argument-hint: ""
 allowed-tools: [Agent, Read, Write, Edit, Bash, WebSearch, WebFetch, AskUserQuestion]
 ---
@@ -14,7 +14,8 @@ research spec and advances the pipeline state.
 
 All file schemas (`config.md`, `state.md`, `pipeline-log.md`) are defined in
 `docs/harness-protocol.md` — refer to that document as the single source of truth. Do not redefine
-schemas here.
+schemas here. Its §8 (Must-Haves) sets what this phase looks for: the best products to start from and
+the fun in the act users repeat most.
 
 ---
 
@@ -26,8 +27,9 @@ Read `docs/harness/config.md` and extract:
   and "Propose & query" generate concepts from scratch).
 - `kind` — `game` or `app`. Drives which Discovery/Propose branch runs (see below).
 - `skip_research` — boolean. If `true`, treat `app_idea` as the chosen concept verbatim and
-  **skip Discovery and "Propose & query" entirely**. Jump directly to Clone avoidance, then Output.
-  Even when skipping discovery you must still write the research spec.
+  **skip "Propose & query" and all of Discovery except step 2 (Reference products)** — the later
+  phases have nothing to start from without it. Then go to Clone avoidance and Output. Even when
+  skipping discovery you must still write the research spec.
 - `auto_idea` — boolean (default `false`). When `true`, "Propose & query" and "Clone avoidance"
   auto-decide instead of calling AskUserQuestion: the skill scores its own generated concepts,
   selects the best, and auto-revises any clone — running fully hands-off. Under
@@ -46,7 +48,7 @@ If `config.md` does not exist, abort with:
 
 ## Discovery
 
-> Skip this section when `skip_research: true`.
+> When `skip_research: true`, run only step 2 of this section.
 
 Goal: ground the proposals in real market data. Branch on `kind`.
 
@@ -68,13 +70,17 @@ matter how it is phrased.
   Queries: `"App Store" top apps <category> <current-year>`, `"Google Play" top apps <category>
   <current-year>`. Extract at least 10 titles with their core feature set.
 
-### 2. Competitor mapping
+### 2. Reference products
 
-For the genre/category most aligned with `app_idea` (or the top matches by chart frequency), fetch
-3-5 representative store pages via WebFetch. Record for each:
+For the genre/category most aligned with `app_idea` (or the top matches by chart frequency), pick
+**at least five top products to start from** — the best made, not the first ones found, and from
+outside the category too when its interaction is the best there is. Fetch their store pages via
+WebFetch. Record for each:
 
-- Title, genre/category, core mechanic (game) or core feature set (app)
+- Title, store link, genre/category, core mechanic (game) or core feature set (app)
 - Differentiating feature (what makes it stand out)
+- What to take from it (an interaction, a feature, a quality of its look or feel)
+- What its low-star reviews complain about — where this app can be better
 - Approximate rating and download tier (if visible on the page)
 
 ### 3. Trend signals
@@ -99,7 +105,8 @@ Use the field set for the active `kind` below, then branch on whether `app_idea`
 | Title | Working title |
 | Tagline | One sentence (≤ 15 words) describing the core loop |
 | Core mechanic | What the player does every 10–30 seconds |
-| Differentiator | One thing that makes it distinct from existing top charts |
+| Fun | What makes that repeated act fun in itself, not only its result screen |
+| Differentiator | What it does better than the best existing titles, plus something of its own — not difference for its own sake |
 | Monetization hook | One-line note on how monetization could plausibly fit (ads / IAP moment) — mechanism and config deferred to Phase B |
 
 ### `kind: app`
@@ -109,7 +116,8 @@ Use the field set for the active `kind` below, then branch on whether `app_idea`
 | Title | Working title |
 | Tagline | One sentence (≤ 15 words) describing the core value proposition |
 | Primary journey | The main user flow (e.g. onboarding → core task → outcome) |
-| Differentiator | One thing that makes it distinct from comparable apps |
+| Fun | The act users repeat most, and what makes it fun in itself |
+| Differentiator | What it does better than the best comparable apps, plus something of its own — not difference for its own sake |
 | Monetization hook | One-line note on how monetization could plausibly fit (subscription / freemium moment) — mechanism and config deferred to Phase B |
 
 ### If `app_idea` is non-blank — refine the single idea
@@ -153,15 +161,16 @@ scoring table:
 
 | Criterion | Weight |
 |---|---|
-| Market fit | 35% |
-| Differentiation / clone-safety | 30% |
-| Feasibility within Expo/RN scope | 20% |
-| MVP scope feasibility | 15% |
+| Fun of the repeated act | 30% |
+| Market fit | 25% |
+| Better than the best + clone-safety | 20% |
+| Feasibility within Expo/RN scope | 15% |
+| MVP scope feasibility | 10% |
 
 Score each criterion 0–10, multiply by its weight, sum to a weighted total per proposal. Render the
 table (one row per proposal, one column per criterion, plus a Total column), then **select the
 proposal with the highest total** as the chosen concept. Print the choice and a one-line rationale,
-e.g. `Auto-selected: <title> (total 8.4/10) — strongest market fit with a clone-safe twist.` Then
+e.g. `Auto-selected: <title> (total 8.4/10) — most fun to repeat, with a clone-safe twist.` Then
 proceed to Clone avoidance. Do not query the user.
 
 ---
@@ -175,6 +184,10 @@ proceed to Clone avoidance. Do not query the user.
   variants of an existing app with no meaningfully added value.
 - **Google Play Impersonation / Minimum Functionality policy**: rejects apps that mimic another
   app's name, icon, or overall UX without sufficient distinct functionality.
+
+Both are about passing for another app or adding nothing to it. Sharing proven interaction patterns
+(gestures, layout and order of common actions, feedback) is not a clone signal by itself: adopt them,
+and keep the app distinct through its features, setting and art. The test below still decides.
 
 ### Check procedure
 
@@ -204,7 +217,8 @@ proceed to Clone avoidance. Do not query the user.
    Then re-run the clone check on the revised concept.
 
    **If `auto_idea: true`** — do **not** call AskUserQuestion. Auto-revise by applying one
-   differentiator from the "safe" list above, then re-run the clone check. Retry up to 2 attempts.
+   differentiator from the "safe" list above (a feature, setting or art direction of its own before
+   bending an interaction that already works), then re-run the clone check. Retry up to 2 attempts.
    If still a clone, branch on whether a scored proposal list actually exists — that is the case
    **only** when `app_idea` was blank (the only path where Propose & query generated and scored 2-3
    concepts):
@@ -251,7 +265,8 @@ spec — headers, labels, and prose — in `default_language`:
 **Title:** <working title>
 **Tagline:** <one sentence>
 **Core mechanic / primary journey:** <game: what the player does every 10–30s | app: the main user flow>
-**Differentiator:** <unique hook>
+**Fun:** <what makes the act users repeat most fun in itself>
+**Differentiator:** <what it does better than the best, plus what is its own>
 **Monetization hook:** <one-line note — mechanism and config deferred to Phase B>
 **Selection:** <user-selected | auto-selected (auto_idea) — with the weighted total if auto-selected>
 
@@ -262,9 +277,11 @@ competitors and the trend signals discovered. Omit or note as skipped when skip_
 
 ## Competitor Summary
 
-| Title | Core mechanic / value proposition | Differentiator |
-|---|---|---|
-| <title> | <mechanic/value prop> | <differentiator> |
+At least five top products to start from (filled in even when skip_research applied).
+
+| Title (store link) | Core mechanic / value proposition | Differentiator | What to take | What low reviews complain about |
+|---|---|---|---|---|
+| <title> | <mechanic/value prop> | <differentiator> | <interaction / feature / look> | <complaint to fix> |
 
 ## Clone-Avoidance Check (App Store 4.3 / Google Play Impersonation)
 
@@ -274,7 +291,7 @@ competitors and the trend signals discovered. Omit or note as skipped when skip_
 
 ## Skip-Research Note
 
-<!-- If skip_research was true, write: "Discovery skipped — app_idea accepted verbatim." -->
+<!-- If skip_research was true, write: "Discovery skipped except the reference products — app_idea accepted verbatim." -->
 <!-- Otherwise delete this section. -->
 ```
 
@@ -311,7 +328,8 @@ Append one row to `docs/harness/pipeline-log.md` per the schema in `docs/harness
 ## Error handling
 
 - If WebSearch or WebFetch fails during Discovery, log a warning and proceed with whatever data was
-  retrieved. Do not abort — partial market data is better than none.
+  retrieved. Do not abort — partial market data is better than none. If fewer than five reference
+  products could be fetched, fill the rest from what you know and mark them `unverified`.
 - If the user declines all proposals and provides no viable alternative after 3 rounds of
   AskUserQuestion, set `state.md` to `status: paused`, `pause_reason: manual_action`, and write a
   note to `pipeline-log.md` explaining that the user could not settle on a concept.

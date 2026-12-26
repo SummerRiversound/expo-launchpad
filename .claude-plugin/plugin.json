@@ -1,6 +1,6 @@
 {
   "name": "expo-launchpad",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Idea-to-playable harness for Expo (React Native + TypeScript) apps and games: research, plan, design, contract, and a generator-evaluator build loop with skeptical QA. --kind app|game.",
   "author": {
     "name": "SummerRiversound",

@@ -96,7 +96,7 @@ Expo Launchpad は、アイデアを*プレイ可能な* iOS + Android アプリ
 | contract | hard gate と functional criteria を協議。`AGREED` になるまで generator は開始しない。 |
 | generator | ゲート付きのサブフェーズでアプリを構築。 |
 | evaluator | シミュレーター上でアプリを実行し、コアフローを操作してスクリーンショットを検証してから判定。 |
-| human-review | 実行完了前に、人による PASS のレビューを待って一時停止。 |
+| human-review | 実行完了前に、人による PASS のレビューを待って一時停止。ラウンドを使い切っても基準に届かないビルドもここで止まります。 |
 
 generator はゲート付きの3つのサブフェーズ（`6a` → `6b` → `6c`）で構築し、各フェーズは
 `tsc --noEmit` + `expo lint` + `jest` によってゲートされます。FAIL になった場合、evaluator は
@@ -109,7 +109,7 @@ generator はゲート付きの3つのサブフェーズ（`6a` → `6b` → `6c
 | `--kind app\|game` | `app` | 何を作るか。 |
 | `--engine skia` | `skia` | レンダーエンジン（ゲームのみ）。 |
 | `--strict` | off | evaluator に品質スコアリングとエッジケースの洗い出しを追加する。 |
-| `--rounds N` | `3` | 強制判定に至るまでの generator ⇄ evaluator の最大ラウンド数。 |
+| `--rounds N` | `3` | 人のレビューのために停止するまでの generator ⇄ evaluator の最大ラウンド数。`--resume` と併用するとラウンドを追加できます。 |
 | `--skip-research` | off | research をスキップする。この場合、構築元となるアイデアが必須。 |
 | `--auto-idea` | off | ユーザーに尋ねる代わりに、research が推奨したコンセプトを自動選択する。 |
 | `--auto-deploy` | off | evaluator の PASS 後の処理方法が変わる。 |

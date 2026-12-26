@@ -19,7 +19,7 @@ docs/harness/
 ├─ plans/          # design doc
 ├─ handoff/        # round-N-gen.md
 ├─ feedback/       # round-N-qa.md
-└─ screenshots/    # round-N-*.png
+└─ screenshots/    # round-N-*.png, ref-*.png (top products' screens, for comparison only)
 ```
 
 ## 1. config.md Schema
@@ -38,7 +38,7 @@ engine: skia              # skia — the only supported Phase A value; game only
 default_language: en      # BCP-47-ish language code for generated content
 orientation: portrait     # portrait | landscape
 strict_mode: false
-max_rounds: 3
+max_rounds: 3             # generator/evaluator rounds before the run stops for human review
 skip_research: false
 auto_idea: false
 auto_deploy: false
@@ -71,7 +71,8 @@ checkpoint: ""             # "" | 6a | 6b | 6c — generator sub-phase re-entry 
 
 - `checkpoint` sub-phase ids are `6a`/`6b`/`6c` (not `5a`/`5b`/`5c`) and are only meaningful while
   `current_phase: generator`; a fresh round resets it to `""`.
-- `pause_reason: manual_action` is the human-review gate after an evaluator PASS; `--resume` clears it.
+- `pause_reason: manual_action` with `next_role: evaluator` is the human-review gate, reached after an
+  evaluator PASS or a FAIL at `max_rounds`; `--resume` clears it.
 
 ## 3. contract.md Layout
 
@@ -102,7 +103,7 @@ contract obligation.
 ## Functional Criteria
 
 <5–10 criteria derived from the PRD, each verifiable by a specific command, screenshot, or named
-file+test.>
+file+test. Two of them are always the Fun and Look criteria (§8).>
 
 ## Status: AGREED
 ```
@@ -163,12 +164,15 @@ PASS | FAIL
 | Check | Result | Screenshot |
 |---|---|---|
 | Core loop / primary journey | ✅/❌ | docs/harness/screenshots/round-<N>-<name>.png |
+| Fun (§8) | ✅/❌ + what happened | docs/harness/screenshots/round-<N>-<name>.png |
+| Look (§8) | clear/not clear + our rank | docs/harness/screenshots/round-<N>-<name>.png |
 | ... | | |
 
 ## Failed Criteria
 
 <only present when Verdict is FAIL — the exact list of contract criteria that failed, each with a
-one-line reason, for the next generator round to fix.>
+one-line reason, for the next generator round to fix. On a FAIL at max_rounds the first line reads
+"Not at the bar yet", with what is still weakest and where to resume.>
 ```
 
 ## 6. Log Table Schemas
@@ -202,11 +206,42 @@ Phase A slice — the full set of transitions the orchestrator's dispatch loop d
 | contract | AGREED | generator (current_round=1) |
 | generator | handoff | evaluator |
 | evaluator | PASS | paused (manual_action) unless `auto_deploy` |
-| evaluator | FAIL | generator (current_round+1) |
-| evaluator | max_rounds | forced judgment → same human-review gate |
+| evaluator | FAIL (current_round < max_rounds) | generator (current_round+1) |
+| evaluator | FAIL at max_rounds | same human-review gate, whatever `auto_deploy` says; the verdict stays FAIL |
+| human-review gate | resume after PASS, or after FAIL with `max_rounds` unchanged | none — status=completed |
+| human-review gate | resume after FAIL with `max_rounds` raised | generator (current_round+1) |
 | any | rate_limit | paused (rate_limit) |
 
 > Phase B seam: on the human-review resume, a future Phase B dispatches `build`; Phase A instead goes
 > evaluator-PASS → paused → (resume) → **status=completed via a terminal note** (no retro skill). The
 > resume after PASS simply marks the run `completed` in Phase A — there is no deploy phase to hand off
 > to yet.
+
+## 8. Must-Haves
+
+Four rules every generated app or game is held to, ahead of its other quality rules. The full text
+is the skill
+[`app-must-haves`](https://github.com/SummerRiversound/awesome-claude-harness/blob/main/plugins/harness-skills/skills/app-must-haves/SKILL.md);
+use it when it is installed. When it is not, this section is enough.
+
+1. **Fun** — the act the user repeats most is fun in itself: something fun happens within the first
+   ten seconds, and something is still different the tenth time.
+2. **Look** — nothing reads as a prototype, a mockup or AI-made; it is redone until it holds up
+   beside the real screens of the top products.
+3. **Usability** — every interaction starts from the best existing version, mixed from several top
+   products, never from a guess.
+4. **No reinvented wheel** — start level with the best that exists, maintained libraries included,
+   improve on it, then add the app's own.
+
+How the pipeline applies them:
+
+- Fun and Look are two standing Functional Criteria in every `contract.md`. Usability and the
+  starting points live in the design doc's `## References` table.
+- **A round's look is clear** when a fresh reviewer, ranking our screens mixed unlabelled with the
+  reference screens, does not put ours last and does not call it a prototype, a mockup or AI-made.
+  The Look criterion passes after **two clear rounds in a row**. After three rounds without
+  improvement, the next round restarts from a different top product.
+- `max_rounds` still bounds the run. A look that is not there at the cap goes to the human-review
+  gate as "not at the bar yet", never as a PASS.
+- These rules never loosen R1–R11, accessibility, privacy, licences, cost or the store clone check.
+  In a company, team or client repo, that repo's own design and rules come first.

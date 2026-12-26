@@ -1,6 +1,6 @@
 ---
 name: expo-launchpad-generator
-description: Phase A, step 5 — build the Expo app/game in 3 gated sub-phases (scaffold+core → systems+features → UI+content+polish), branched by kind (app|game). Each sub-phase ends with a HARD GATE (tsc --noEmit + expo lint + jest) before advancing; round N>1 fixes only the listed evaluator failures.
+description: Phase A, step 5 — build the Expo app/game in 3 gated sub-phases (scaffold+core with the repeated act already fun → systems+features → remaining UI+content), branched by kind (app|game). Each sub-phase ends with a HARD GATE (tsc --noEmit + expo lint + jest) before advancing; round N>1 fixes only the listed evaluator failures.
 argument-hint: ""
 allowed-tools: [Agent, Read, Write, Edit, Bash, Glob, Grep]
 ---
@@ -19,7 +19,10 @@ All file schemas (`config.md`, `state.md`, `contract.md`, `handoff/round-N-gen.m
 schema; §4 for handoff layout; §6 for log tables; §7 for the `generator → evaluator` transition).
 Do not redefine schemas here. Every platform-robustness pattern (audio, haptics, lifecycle,
 performance, persistence, accessibility, build/platform) is defined once in
-`docs/app-gotchas.md` (R1–R11) — cite it; do not restate the patterns.
+`docs/app-gotchas.md` (R1–R11) — cite it; do not restate the patterns. The must-haves in
+`docs/harness-protocol.md` §8 come first in every round: build from the design doc's `## References`,
+and use Expo's own features and widely used, maintained libraries whose licence allows a shipped
+product before writing your own.
 
 ---
 
@@ -83,7 +86,12 @@ When `current_round` is greater than 1:
 2. Parse the `## Failed Criteria` section to extract each failing criterion and its prescribed fix.
 3. Map each failure to the sub-phase that owns it (6a scaffold/core loop, 6b systems/data/features,
    6c UI/content/tests/polish) and edit the smallest set of files needed. Do NOT redesign or
-   refactor areas that were not listed as failures.
+   refactor areas that were not listed as failures. **A failed Fun or Look criterion is the
+   exception to "smallest":** redo each listed weak point as far as it takes to hold up beside the
+   reference named with it, redrawing or rebuilding the screen if needed. If the feedback says to
+   restart from a different top product, drop the current direction: first revise the design doc
+   (`## References`, tokens, art direction) from that product, then rebuild the look from it. Keep
+   the logic, tests and gates that already pass.
 4. If `"$ROOT/docs/harness/feedback/round-<N-1>-qa.md"` does not exist, abort with:
    `expo-launchpad-generator: feedback file for round <N-1> not found — cannot determine fixes`.
 5. Apply each fix, then run the full HARD GATE (`npx tsc --noEmit && npx expo lint && npx jest`)
@@ -239,6 +247,21 @@ below where they're first used.
 4. Each route implements the Loading/Empty/Error states its PRD §5 States row specifies (even as a
    minimal placeholder at this stage — full implementations land in 6b/6c).
 
+### 6a.7a The repeated act first (both kinds)
+
+The act named in the PRD's §2 "Fun in the repeated act" is built to its final quality now, not left
+for 6c (`docs/harness-protocol.md` §8):
+
+1. Create `ui/designTokens.ts` from the design doc (rules in 6c.1), so nothing is built on throwaway
+   colours or sizes.
+2. Match the design doc's starting product for this act first (timing, spring, finger tracking,
+   target size), then add what makes ours better.
+3. Build two or three moving versions of it, run them on the simulator, compare them with each other
+   and with the references, and keep the one that fits. Delete the others.
+4. Give it its motion and feedback, with sound and haptics where they fit, through the helpers in
+   6b.4/6b.5, created here as far as the act needs them (`kind: app`: the same helpers under
+   `services/`). A tap skips an effect; Reduce Motion and mute are followed (R2, R10).
+
 ### 6a.8 Minimal passing test
 
 Branching on `kind`:
@@ -268,8 +291,8 @@ discrete fix on round N > 1.
 
 ### 6a HARD GATE
 
-After completing steps 6a.1–6a.9, run and confirm all three exit 0 before proceeding to
-Sub-phase 6b:
+After completing steps 6a.1–6a.9 (6a.7a included), run and confirm all three exit 0 before
+proceeding to Sub-phase 6b:
 
 ```bash
 npx tsc --noEmit
@@ -300,8 +323,8 @@ Create one file per entity under `game/entities/` (e.g. `Player.ts`, `Enemy.ts`,
 name them after the PRD's actual content). Each entity:
 
 - Holds its own position/velocity/size state and a `draw(canvas, paint)` method using Skia
-  primitives (or a shared drawing helper) styled from `ui/designTokens.ts` colours (added in 6c;
-  reference the token names now, fill values are already known from the design doc).
+  primitives (or a shared drawing helper) styled from `ui/designTokens.ts` colours (created in 6a.7a),
+  drawn to the finish the design doc's entity inventory specifies — not a bare stand-in shape.
 - Reads every tunable value (speed, size, score value) from `GameConfig` — no hardcoded numbers.
 - Exposes a hitbox/bounds check if the PRD requires collision detection.
 
@@ -337,8 +360,8 @@ Hard Gate 5 (`docs/harness-protocol.md` §3).
 Never reach for the legacy `expo-av` sound-object API — this project only uses `expo-audio`.
 
 1. `npx expo install expo-audio`.
-2. Create `game/systems/audioSystem.ts`. For each **frequent** SFX, pre-load 1–3 `AudioPlayer`
-   instances via `createAudioPlayer` up front (in a setup effect, not per-trigger) and cycle
+2. Create `game/systems/audioSystem.ts` (or extend what 6a.7a created). For each **frequent** SFX,
+   pre-load 1–3 `AudioPlayer` instances via `createAudioPlayer` up front (in a setup effect, not per-trigger) and cycle
    through them on each `playSfx(name)` call. Rare one-offs may load on demand.
 3. Throttle repeated SFX (~70 ms per key) using a `Map<string, number>` of last-played timestamps.
 4. Wrap every load/play/BGM call in try/catch, logging via `console.warn` on failure — a
@@ -353,8 +376,8 @@ Never reach for the legacy `expo-av` sound-object API — this project only uses
 **R2 — Haptics safe (cite `docs/app-gotchas.md`; do not restate).**
 
 1. `npx expo install expo-haptics`.
-2. Create `game/systems/haptics.ts`. Gameplay code never calls `Haptics.*` directly — only through
-   this helper, which:
+2. Create `game/systems/haptics.ts` (or extend what 6a.7a created). Gameplay code never calls
+   `Haptics.*` directly — only through this helper, which:
    - No-ops unless `Platform.OS === 'ios' || Platform.OS === 'android'`.
    - Enforces a global throttle (~60 ms minimum gap).
    - Exposes a persisted `enabled` toggle (via `AsyncStorage`) and intent methods (`light()`,
@@ -435,12 +458,13 @@ gate is green.**
 
 Sub-phase 6c wires up all screens/overlays, applies design tokens, adds localization, completes
 durable-save persistence, and applies accessibility/branding/native-config polish. Start only
-after the 6b HARD GATE passes.
+after the 6b HARD GATE passes. The repeated act has had its look and feel since 6a; this sub-phase
+brings every other screen, empty, error and loading states included, to the same bar.
 
 ### 6c.1 Design tokens
 
-Create `ui/designTokens.ts` from the design doc's `## Design tokens` section, using the exact file
-template it specifies (`Colors`/`Spacing`/`Radius`/`Typography`, each `as const`). Every colour,
+Complete `ui/designTokens.ts` (created in 6a.7a) from the design doc's `## Design tokens` section,
+using the exact file template it specifies (`Colors`/`Spacing`/`Radius`/`Typography`, each `as const`). Every colour,
 spacing, radius, and font value used anywhere in `app/`, `components/`, `game/`, or `ui/` must
 come from this file — no raw hex strings or bare numeric literals in UI code.
 
@@ -466,6 +490,10 @@ control, and a main-menu control. All sizes/colours use `ui/designTokens.ts`.
 in the full implementation (the route files created in 6a.7 held placeholders): Loading/Empty/Error
 states per PRD §5, styled exclusively from `ui/designTokens.ts`, using shared building blocks
 under `components/` (buttons, cards, lists, form fields) so no screen duplicates the same markup.
+
+**Both kinds** — before moving on, screenshot each screen on the simulator and put it next to the
+design doc's reference screens. Redo whatever reads as a prototype, a mockup or AI-made now; do not
+leave it for the evaluator to find.
 
 **Accessibility baseline (gate R10 — cite `docs/app-gotchas.md`; do not restate).** Every tappable
 control on these screens/overlays must be **≥44×44 pt** and carry an `accessibilityLabel` /
@@ -513,12 +541,12 @@ never flash faster than 3×/second.
 **R5 — Branding safe (cite `docs/app-gotchas.md`'s Store rejections section; do not restate).** A
 shipped app must not have the default Expo icon, default splash, or a slug-ish display name.
 
-1. **Icon + splash art.** Default: code-drawn, from the design doc's Asset plan (palette + a
-   monogram/mark) — no external art dependency. Add `sharp` as a dev dependency
-   (`npm install --save-dev sharp`) and create `scripts/gen-icon.js`: build a small inline SVG
-   string per asset (a solid `Colors.primary`-filled 1024×1024 square with a centred monogram — the
-   first letter of `app_name` — in `Colors.onBackground` for the icon; a `Colors.background`-filled
-   square with a smaller centred mark for the splash) and rasterize each with
+1. **Icon + splash art.** Default: code-drawn, from the design doc's Asset plan (palette + the
+   logo or character mark) — no external art dependency. Add `sharp` as a dev dependency
+   (`npm install --save-dev sharp`) and create `scripts/gen-icon.js`: build an inline SVG
+   string per asset (a 1024×1024 `Colors.primary`-based background with the design doc's mark drawn
+   as finished art for the icon — never just the first letter of `app_name` on a flat square; a
+   `Colors.background`-filled square with the same mark, smaller, for the splash) and rasterize each with
    `sharp(Buffer.from(svg)).png().toFile(...)`. Run it once (`node scripts/gen-icon.js`) to write:
    - `assets/images/icon.png` (1024×1024, **opaque — flatten any alpha with `.flatten({ background:
      ... })`**; a transparent iOS icon is rejected)
