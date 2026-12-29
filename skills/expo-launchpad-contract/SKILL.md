@@ -128,10 +128,11 @@ Every contract includes these two, whatever the PRD says (`docs/harness-protocol
   within the first ten seconds, and something is still different the tenth time (screenshots of the
   act, first and tenth time).
 - **Look** — two rounds in a row are clear in the evaluator's unlabelled ranking against the design
-  doc's reference screens (screenshots + the reviewer's ranking).
+  doc's reference screens (screenshots + the reviewer's ranking); once the user says to ship, the five
+  shipping conditions in §8 instead.
 
-The evaluator also checks each row of the design doc's interaction table against its starting point
-(Step 10); that needs no criterion of its own.
+The evaluator also checks each row of the design doc's interaction table against its starting point,
+the PRD's purpose line and needless text (Step 10); those need no criterion of their own.
 
 ### Writing Functional Criteria
 

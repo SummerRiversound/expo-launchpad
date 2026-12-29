@@ -2,9 +2,18 @@
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const KEY = '__SAVE_KEY__'; // e.g. <app_slug>_save_v1
+// True once a saved copy existed but could not be parsed. Its text stays under `${KEY}_unreadable`; when readMap()
+// then returns {} (no good copy left), tell the user before the first write.
+export let foundUnreadable = false;
+async function parse(raw: string): Promise<Record<string, unknown> | null> {
+  try { return JSON.parse(raw); } catch (e) { console.warn('unreadable save', e); }
+  foundUnreadable = true;
+  try { await AsyncStorage.setItem(`${KEY}_unreadable`, raw); } catch (e) { console.warn('keep unreadable', e); }
+  return null;
+}
 export async function readMap(): Promise<Record<string, unknown>> {
-  try { const s = await SecureStore.getItemAsync(KEY); if (s) return JSON.parse(s); } catch (e) { console.warn('secure read', e); }
-  try { const a = await AsyncStorage.getItem(KEY); if (a) return JSON.parse(a); } catch (e) { console.warn('async read', e); }
+  try { const s = await SecureStore.getItemAsync(KEY); const m = s && (await parse(s)); if (m) return m; } catch (e) { console.warn('secure read', e); }
+  try { const a = await AsyncStorage.getItem(KEY); const m = a && (await parse(a)); if (m) return m; } catch (e) { console.warn('async read', e); }
   return {};
 }
 export async function write(json: string): Promise<void> {

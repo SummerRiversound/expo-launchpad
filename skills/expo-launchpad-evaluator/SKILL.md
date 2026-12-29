@@ -224,6 +224,7 @@ grep -q "expo-secure-store" package.json && grep -q "@react-native-async-storage
 ls data/saveRepository.ts 2>/dev/null || echo "FAIL: no data/saveRepository.ts (durable save layer)"
 grep -q "SecureStore" data/saveRepository.ts 2>/dev/null && grep -q "AsyncStorage" data/saveRepository.ts 2>/dev/null \
   || echo "FAIL: saveRepository.ts missing a durable tier"
+grep -q "_unreadable" data/saveRepository.ts 2>/dev/null || echo "FAIL: an unreadable save is not kept aside"
 # R10 accessibility & safety
 grep -rq "accessibilityLabel" app/ components/ ui/ 2>/dev/null || echo "FAIL: no accessibilityLabel on controls"
 grep -rq "isReduceMotionEnabled" . --include='*.ts' --include='*.tsx' 2>/dev/null | grep -v node_modules || echo "CHECK: Reduce Motion not read"
@@ -315,6 +316,9 @@ Any crash, blank screen, or console error is a Hard Gate failure (contract gate 
 
 **Mandatory, like Step 9.** These are the contract's Fun and Look criteria.
 
+**Every position.** Look from every position and state a user can reach, on each platform this round
+runs. Check, zoomed in, the flaws named in earlier feedback files; one that came back is a FAIL.
+
 **Fun.** Do the PRD's repeated act in the running app ten times, saving a quick burst of screenshots
 the first and the tenth time (`round-<N>-ios-act-<k>.png`). Check that the chosen kind of fun shows
 within the first ten seconds, that something is still different the tenth time, and that the
@@ -326,7 +330,18 @@ interaction in the running app and compare it with the product it starts from. T
 build wrote by hand although an Expo feature or a maintained library covers it. A row that is
 clearly worse than its starting point, or such code with no reason given, is a FAIL naming the row.
 
-**Look.** Have it ranked by someone who does not know which screens are ours:
+**Purpose.** Spawn five fresh agents in one message. Each gets only the first screen's screenshot, with
+no name and no explanation, and writes in one sentence what the app is and why someone would use it.
+Compare with the PRD's `Purpose` line, which is never reworded to fit. Fewer than four matches is a FAIL.
+
+**Words.** Walk every screen: text a first-time user can do without, an apology or a reassurance
+("example", "prototype"), or a claimed feature or number that does not exist is a FAIL naming the
+screen. Text that law or a store requires, safety, consent, price, errors and the next step stay.
+
+**Look.** When the user has said to ship, skip the ranking below and check the five shipping conditions
+of §8 once on the best round's build, with the five agents above also asked whether anything reads as a
+prototype or AI-made. All five hold: Look passes, and the `Look` row and the report say "shipping
+conditions". Otherwise have it ranked by someone who does not know which screens are ours:
 
 1. Screenshot the remaining main screens too, with an empty and an error state. Fetch
    screens from the design doc's `## References` links for every product there that has no `ref-*.png`.

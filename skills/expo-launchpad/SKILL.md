@@ -12,8 +12,9 @@ Phase A: idea → playable build, ending at a human-review pause. All file schem
 `state.md`, `contract.md`, log tables) and the phase transition table are defined in
 `docs/harness-protocol.md` — refer to that document as the single source of truth. Do not redefine
 schemas here. Platform-robustness requirements the generator/evaluator enforce live in
-`docs/app-gotchas.md`. Every phase also holds the build to the four must-haves in
-`docs/harness-protocol.md` §8: fun first, a top-tier look, proven usability, no reinvented wheel.
+`docs/app-gotchas.md`. Every phase also holds the build to the six must-haves in
+`docs/harness-protocol.md` §8: fun first, a top-tier look, proven usability, no reinvented wheel, a
+purpose clear at a glance, no needless words.
 
 ---
 

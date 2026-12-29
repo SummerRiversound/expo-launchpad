@@ -115,6 +115,8 @@ gracefully (silent audio, no-op haptic, fallback UI) — the app stays usable.
   (`expo-secure-store`), writes go to both, every call wrapped in try/catch.
 - **Version the save schema** (a `save_v1` key with per-field migration defaults) so new fields
   don't corrupt an existing save.
+- **A save that cannot be read is never replaced with defaults.** Fall back to the last good copy, keep
+  the unreadable one, and tell the user; do not write an empty state over it.
 - **Write critical values synchronously at run-end** (score, currency, progress) rather than relying
   only on a later async flush, so a crash or kill mid-run doesn't lose progress.
 - **`expo-secure-store` size cap**: values are limited to ~2 KB per key on iOS/Android, so keep the

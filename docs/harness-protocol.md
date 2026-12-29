@@ -167,7 +167,8 @@ PASS | FAIL
 | Core loop / primary journey | ✅/❌ | docs/harness/screenshots/round-<N>-<name>.png |
 | Fun (§8) | ✅/❌ + what happened | docs/harness/screenshots/round-<N>-<name>.png |
 | Starting points (§8) | ✅/❌ + rows that miss | docs/harness/screenshots/round-<N>-<name>.png |
-| Look (§8) | clear/not clear + our rank | docs/harness/screenshots/round-<N>-<name>.png |
+| Purpose and words (§8) | ✅/❌ + how many of five matched, screens with needless text | docs/harness/screenshots/round-<N>-<name>.png |
+| Look (§8) | clear/not clear + our rank, or "shipping conditions" + each result | docs/harness/screenshots/round-<N>-<name>.png |
 | ... | | |
 
 ## Failed Criteria
@@ -222,7 +223,7 @@ Phase A slice — the full set of transitions the orchestrator's dispatch loop d
 
 ## 8. Must-Haves
 
-Four rules every generated app or game is held to, ahead of its other quality rules. The full text
+Six rules every generated app or game is held to, ahead of its other quality rules. The full text
 is the skill
 [`app-must-haves`](https://github.com/SummerRiversound/awesome-claude-harness/blob/main/plugins/harness-skills/skills/app-must-haves/SKILL.md);
 use it when it is installed. When it is not, this section is enough.
@@ -235,11 +236,20 @@ use it when it is installed. When it is not, this section is enough.
    products, never from a guess.
 4. **No reinvented wheel** — start level with the best that exists, maintained libraries included,
    improve on it, then add the app's own.
+5. **Purpose** — it is clear at a glance what the app is for: from the first screen alone, four of
+   five fresh reviewers write what it is and why someone would use it, matching the PRD's purpose line.
+6. **No needless words** — no explanation of the obvious, reassurance or apology ("example",
+   "prototype"). What law or a store requires, safety, consent, price, errors and the next step stay.
+   Nothing claims a feature or a number that does not exist.
 
 How the pipeline applies them:
 
 - Fun and Look are two standing Functional Criteria in every `contract.md`. Usability and the
-  starting points live in the design doc's `## References` table.
+  starting points live in the design doc's `## References` table. The purpose line sits in the PRD
+  header and is not reworded to match what reviewers wrote. Purpose and words are checked in the
+  evaluator's Step 10 and need no criterion of their own.
+- **The products the look is ranked against are fixed in the design doc before round 1.** They are not
+  swapped for stronger ones between rounds.
 - **A round's look is clear** when a fresh reviewer, ranking our screens mixed unlabelled with the
   reference screens, does not put ours last and does not call it a prototype, a mockup or AI-made.
   The Look criterion passes after **two clear rounds in a row**.
@@ -249,6 +259,11 @@ How the pipeline applies them:
   different top product, once. If the restarted direction also goes three rounds without
   improvement, the look is **stuck twice** and the run stops. An improvement beats the best of that
   direction so far: a better rank, fewer remarks, or fewer failed §8 criteria.
+- **When the user says to ship**, no new ranking round opens. The best round so far passes the Look
+  criterion once five conditions hold: four of five fresh reviewers say what it is and why; at most one
+  of five calls it a prototype or AI-made; no broken, money, privacy or data-loss flaw is left; all
+  tests pass; no needless text remains. It is reported as shipped on these conditions, not as top-tier.
+- An AI ranking is a filter for weak spots. It never stands in for the user's own look at the app.
 - A run that stops short goes to the human-review gate as "not at the bar yet", never as a PASS.
 - No betting and no paid random draws. An effect never delays a frequent action. Reduced motion and
   mute are followed.
