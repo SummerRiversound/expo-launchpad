@@ -12,8 +12,9 @@ Phase A: idea → playable build, ending at a human-review pause. All file schem
 `state.md`, `contract.md`, log tables) and the phase transition table are defined in
 `docs/harness-protocol.md` — refer to that document as the single source of truth. Do not redefine
 schemas here. Platform-robustness requirements the generator/evaluator enforce live in
-`docs/app-gotchas.md`. Every phase also holds the build to the four must-haves in
-`docs/harness-protocol.md` §8: fun first, a top-tier look, proven usability, no reinvented wheel.
+`docs/app-gotchas.md`. Every phase also holds the build to the six must-haves in
+`docs/harness-protocol.md` §8: fun first, a top-tier look, proven usability, no reinvented wheel, a
+purpose clear at a glance, no needless words.
 
 ---
 
@@ -89,6 +90,7 @@ Write the full schema from `docs/harness-protocol.md` §1, populating it from th
 - `orientation` — `portrait` (default; the plan phase may revise it).
 - `strict_mode`, `max_rounds`, `rounds_fixed`, `skip_research`, `auto_idea`, `auto_deploy` — from flags (defaults
   per the table above).
+- `shipping` — `false`; only the user's word to ship sets it (see Resume).
 - `credentials_dir` — leave `""`. Never hard-code a company, developer, or signing identity here —
   Phase A collects no signing credentials at all; that is a future Phase B concern.
 
@@ -168,7 +170,13 @@ rounds. If N is not above `current_round` in `state.md`, stop and ask for a high
 would close the run instead. If the run is paused at the evaluator's gate and
 `docs/harness/feedback/round-<current_round>-qa.md` says PASS, the user is turning that build down:
 take what to improve from the arguments or ask, then rewrite its verdict to FAIL with those points
-under `## Failed Criteria`, marked "the user's call".
+under `## Failed Criteria`, marked "the user's call". Without the word to ship in the same request, also
+set `shipping: false`: more rounds are judged by the full bar again.
+
+If the user says to ship the build ("ship it", 내자), with `--resume` or while the run is going, set
+`shipping: true` in `docs/harness/config.md` (a targeted `Edit`). A bare `--resume` is not that word. If
+the last feedback file is a FAIL whose `Look` row already says "shipping conditions" and no `--rounds N`
+came with the request, stop and ask for one instead of delegating: resuming would close the run.
 
 Then skip all bootstrap and dispatch logic and delegate immediately to the resume skill:
 

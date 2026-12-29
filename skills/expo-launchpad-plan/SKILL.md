@@ -64,7 +64,8 @@ are computed here; the actual write to `config.md` happens in Output step 2.
 ### app_name
 
 Use the working title from the research spec as the display name. Capitalize each word. Example:
-`"space hop"` → `"Space Hop"`.
+`"space hop"` → `"Space Hop"`. First search both stores for that name (iTunes Search API, Google Play
+search through Bash `curl`); an empty result is searched again with other words. A taken name gets a new one.
 
 ### app_slug
 
@@ -134,6 +135,8 @@ Both templates share this header block:
 > **Kind:** game | app
 > **Bundle ID:** com.example.<id> (`example` is a Phase A placeholder — see Identity assignment)
 > **Orientation:** portrait | landscape
+> **Purpose:** <who uses it, when and why, in one sentence>
+> **Role:** earn money | make the maker known
 ```
 
 ### `kind: game` template

@@ -1,6 +1,6 @@
 ---
 name: expo-launchpad-resume
-description: "Resume a paused expo-launchpad run — finalize the evaluator's human-review gate as completed, start another round when the user raised max_rounds after a FAIL, or restore status: running and redispatch the orchestrator."
+description: "Resume a paused expo-launchpad run — finalize the evaluator's human-review gate as completed, start another round when the user raised max_rounds after a FAIL, check the shipping conditions when the user said to ship, or restore status: running and redispatch the orchestrator."
 argument-hint: ""
 allowed-tools: [Read, Write, Edit, Bash, Skill]
 ---
@@ -67,6 +67,8 @@ trusted to tell that abort apart from the terminal case. The field that actually
   - Verdict FAIL and `max_rounds` > `current_round` — the user raised the budget (the
     orchestrator has already rewritten a PASS the user turned down as a FAIL). Handle per
     **Another round** below.
+  - Verdict FAIL and `shipping: true` in `config.md`, and that file's `Look` row does not say "shipping
+    conditions" — the user said to ship. Handle per **Shipping check** below.
   - Anything else — handle per **Terminal case** below.
 - **Otherwise** — any other paused state (a manual_action pause recorded by research/plan/design/
   contract/generator, or the `rate_limit`/`error` values reserved by the §2 schema): the pipeline
@@ -90,6 +92,25 @@ updated_at: "<ISO-8601 UTC now>"
 
 Leave `current_phase` and `created_at` unchanged. Append the `resume` row and redispatch exactly as in
 **Otherwise**, steps 2 and 3.
+
+---
+
+## Shipping check: the user said to ship after a FAIL
+
+No ranking round opens. Use a single **Edit** call on `state.md`:
+
+```yaml
+status: running
+next_role: evaluator
+pause_reason: ""
+resume_attempts: <previous_value + 1>
+updated_at: "<ISO-8601 UTC now>"
+```
+
+Leave `current_phase`, `current_round`, `created_at` and `checkpoint` unchanged. Append the `resume` row
+and redispatch exactly as in **Otherwise**, steps 2 and 3. The evaluator runs every gate and
+criterion again, with the five shipping conditions of `docs/harness-protocol.md` §8 in place of Fun and the
+look ranking, and rewrites this round's feedback file.
 
 ---
 
@@ -147,7 +168,8 @@ expo-launchpad pipeline complete.
 The build passed QA and has been approved. See docs/harness/feedback/ for the full QA record.
 ```
 
-After a FAIL, print instead:
+When the `Look` row says "shipping conditions", write "passed QA on the shipping conditions" instead of
+"passed QA". After a FAIL, print instead:
 
 ```
 expo-launchpad pipeline closed at your request.

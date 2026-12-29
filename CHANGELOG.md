@@ -4,6 +4,18 @@ Installed copies update only when `version` in `.claude-plugin/plugin.json` chan
 change to a shipped file (skills, templates, scripts, manifests, READMEs) bumps it and adds an
 entry here. The version lives in `plugin.json` only.
 
+## 0.1.4 — 2026-12-29
+- Six must-haves instead of four (`docs/harness-protocol.md` §8): the purpose is clear from the first
+  screen alone, and no screen says what the viewer does not need. The PRD header carries the purpose and
+  whether the app is meant to earn money or make its maker known; the evaluator checks both rules.
+- The products the look is ranked against are fixed before round 1. When you say to ship, five shipping
+  conditions replace further ranking rounds, and the report says so. That also works after a run stopped
+  below the bar: `--resume ship it` checks the five on that build (`shipping` in `config.md`).
+- The evaluator checks every position a user can reach and the flaws named in earlier rounds.
+- Plan searches both stores for a name before it settles on one.
+- R9: a save that cannot be read is never replaced with defaults. `saveRepository.ts` keeps the
+  unreadable text aside and flags it so the app can tell the user.
+
 ## 0.1.3 — 2026-12-26
 - Four must-haves for every generated app or game (`docs/harness-protocol.md` §8, full text in the
   `app-must-haves` skill): the repeated act is fun, the look holds up beside top products, usability

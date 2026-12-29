@@ -521,7 +521,8 @@ never flash faster than 3×/second.
 
 1. `cp <plugin-templates>/saveRepository.ts.template data/saveRepository.ts`, replacing
    `__SAVE_KEY__` with `<app_slug>_save_v1`. It mirrors one JSON blob across **`expo-secure-store`**
-   (durable-first read) and **`AsyncStorage`** (cache), every call wrapped in try/catch.
+   (durable-first read) and **`AsyncStorage`** (cache), every call wrapped in try/catch. When
+   `readMap()` returns `{}` with `foundUnreadable` set, tell the user before the first write.
 2. Keep the blob small — `expo-secure-store` caps values at ~2 KB per key on iOS/Android. Persist
    only essential fields (high score/progress, economy totals, settings, a `save_v1` version key).
    If more must be stored, split across additional `saveRepository` keys or keep bulk data in
