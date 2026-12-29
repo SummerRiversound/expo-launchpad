@@ -59,7 +59,7 @@ Before any check, load:
 1. `"$ROOT/docs/harness/state.md"` — extract `current_round` (integer ≥ 1) and confirm
    `next_role: evaluator`.
 2. `"$ROOT/docs/harness/config.md"` — extract `app_slug`, `kind`, `strict_mode` (bool),
-   `max_rounds` (int), `rounds_fixed` (bool, missing means false), `auto_deploy` (bool), `default_language`.
+   `max_rounds` (int), `rounds_fixed` and `shipping` (bool, missing means false), `auto_deploy` (bool), `default_language`.
 3. `"$ROOT/docs/harness/contract.md"` — parse `## Mandatory Hard Gates`,
    `## Platform-Robustness Gates`, and `## Functional Criteria`. Confirm `## Status: AGREED` is
    present; if missing, abort with:
@@ -338,10 +338,13 @@ Compare with the PRD's `Purpose` line, which is never reworded to fit. Fewer tha
 ("example", "prototype"), or a claimed feature or number that does not exist is a FAIL naming the
 screen. Text that law or a store requires, safety, consent, price, errors and the next step stay.
 
-**Look.** When the user has said to ship, skip the ranking below and check the five shipping conditions
-of §8 once on the best round's build, with the five agents above also asked whether anything reads as a
-prototype or AI-made. All five hold: Look passes, and the `Look` row and the report say "shipping
-conditions". Otherwise have it ranked by someone who does not know which screens are ours:
+**Look, once the user has said to ship** (`shipping: true` in `config.md`). Skip the ranking below. Check
+the five shipping conditions of §8 on the best round's build, with the five agents above also asked
+whether anything reads as a prototype or AI-made. All five hold: Look passes, and the `Look` row and the
+report say "shipping conditions". One does not: Look fails, and the `Look` row and `## Failed Criteria`
+name that condition and its fix. The next round fixes only that and checks the five again.
+
+**Look, while still building.** Have it ranked by someone who does not know which screens are ours:
 
 1. Screenshot the remaining main screens too, with an empty and an error state. Fetch
    screens from the design doc's `## References` links for every product there that has no `ref-*.png`.
@@ -445,6 +448,8 @@ After completing all applicable sections (6.1, and 6.2 + 6.3 if `--strict`), wri
 from running forever. They end the run, not the standard. If `current_round >= max_rounds`:
 
 - **PASS** — the normal PASS path below.
+- **FAIL while `shipping: true`, with `rounds_fixed: false`** — an ordinary FAIL: the next round fixes
+  what failed. The third failed shipping check in a row ends the run instead.
 - **FAIL, only on Step 10 checks, with `rounds_fixed: false`, and the look is not stuck twice** — an
   ordinary FAIL: go on with the next round. Work out "stuck twice" from the `Look` rows and the
   `restart from` lines of the earlier feedback files.
@@ -485,7 +490,8 @@ updated_at: "<ISO-8601 UTC now>"
 Leave `current_round`, `created_at`, and `resume_attempts` unchanged. The evaluator's job ends at
 recording the verdict; a future `expo-launchpad-resume` is responsible for recognizing this state
 (current_phase `evaluator`, next_role `evaluator`) and finalizing `status: completed` on `--resume`,
-or starting another round if the user raised `max_rounds` after a FAIL.
+starting another round if the user raised `max_rounds` after a FAIL, or sending the build back here for
+the shipping conditions if the user said to ship after a FAIL.
 
 On PASS, print a review checklist for the user, in `default_language` (translate the following
 template; an example Korean rendering follows):
@@ -508,7 +514,8 @@ On a FAIL that ends the run, print this instead:
 > **Not at the bar yet** — stopped after <current_round> rounds. Still weakest: <up to three items>.
 > See it yourself with `cd <app_slug> && npx expo start`; details are in
 > `docs/harness/feedback/round-<N>-qa.md`. To keep going, run
-> `/expo-launchpad --resume --rounds <a number above current_round>`. To take the build as it is, run
+> `/expo-launchpad --resume --rounds <a number above current_round>`. To ship it once the five shipping
+> conditions hold, run `/expo-launchpad --resume ship it`. To take the build as it is, run
 > `/expo-launchpad --resume`.
 
 Korean rendering (when `default_language: ko`):
@@ -516,7 +523,8 @@ Korean rendering (when `default_language: ko`):
 > **아직 기준에 못 미쳐요** — <current_round>라운드에서 멈췄습니다. 가장 약한 곳: <최대 세 가지>.
 > `cd <app_slug> && npx expo start` 로 직접 보고, 자세한 내용은
 > `docs/harness/feedback/round-<N>-qa.md` 를 확인하세요. 더 진행하려면
-> `/expo-launchpad --resume --rounds <current_round보다 큰 수>`, 지금 상태로 받으려면
+> `/expo-launchpad --resume --rounds <current_round보다 큰 수>`, 출시 조건 다섯 가지만 확인하고 내려면
+> `/expo-launchpad --resume 내자`, 지금 상태로 받으려면
 > `/expo-launchpad --resume` 를 실행하세요.
 
 **PASS with `auto_deploy: true` — terminate, no pause.** `status: completed` is a real terminal state: the

@@ -9,7 +9,8 @@ entry here. The version lives in `plugin.json` only.
   screen alone, and no screen says what the viewer does not need. The PRD header carries the purpose and
   whether the app is meant to earn money or make its maker known; the evaluator checks both rules.
 - The products the look is ranked against are fixed before round 1. When you say to ship, five shipping
-  conditions replace further ranking rounds, and the report says so.
+  conditions replace further ranking rounds, and the report says so. That also works after a run stopped
+  below the bar: `--resume ship it` checks the five on that build (`shipping` in `config.md`).
 - The evaluator checks every position a user can reach and the flaws named in earlier rounds.
 - Plan searches both stores for a name before it settles on one.
 - R9: a save that cannot be read is never replaced with defaults. `saveRepository.ts` keeps the

@@ -40,6 +40,7 @@ orientation: portrait     # portrait | landscape
 strict_mode: false
 max_rounds: 3             # generator/evaluator rounds before the run stops for human review (§8 for the look)
 rounds_fixed: false       # true when the user passed --rounds: then max_rounds stops everything
+shipping: false           # true once the user says to ship: the five shipping conditions replace the look ranking (§8)
 skip_research: false
 auto_idea: false
 auto_deploy: false
@@ -214,6 +215,8 @@ Phase A slice — the full set of transitions the orchestrator's dispatch loop d
 | evaluator | any other FAIL at or past max_rounds | same human-review gate, whatever `auto_deploy` says; the verdict stays FAIL |
 | human-review gate | resume after PASS, or after FAIL with `max_rounds` unchanged | none — status=completed |
 | human-review gate | resume after FAIL with `max_rounds` raised above `current_round` (a PASS the user turns down is first rewritten as a FAIL) | generator (current_round+1) |
+| human-review gate | the user says to ship after a FAIL (`shipping: true`) | evaluator, same round: the shipping conditions only |
+| evaluator | FAIL while `shipping: true`, `rounds_fixed: false`, fewer than three failed shipping checks in a row | generator (current_round+1), then the shipping conditions again |
 | any | rate_limit | paused (rate_limit) |
 
 > Phase B seam: on the human-review resume, a future Phase B dispatches `build`; Phase A instead goes
@@ -257,12 +260,16 @@ How the pipeline applies them:
   the user set it (`rounds_fixed: true`). Otherwise, when only §8 criteria still fail, the rounds go
   on, and this ends them: three rounds in a row without improvement restart the look from a
   different top product, once. If the restarted direction also goes three rounds without
-  improvement, the look is **stuck twice** and the run stops. An improvement beats the best of that
-  direction so far: a better rank, fewer remarks, or fewer failed §8 criteria.
+  improvement, the look is **stuck twice** and the run stops for the user to decide: a pause, never a
+  pass. An improvement beats the best of that direction so far: a better rank, fewer remarks, or fewer
+  failed §8 criteria.
 - **When the user says to ship**, no new ranking round opens. The best round so far passes the Look
   criterion once five conditions hold: four of five fresh reviewers say what it is and why; at most one
   of five calls it a prototype or AI-made; no broken, money, privacy or data-loss flaw is left; all
-  tests pass; no needless text remains. It is reported as shipped on these conditions, not as top-tier.
+  tests pass; no needless text remains. If one does not hold, the next round fixes what failed and checks
+  the five again; three failed checks in a row stop the run. It is reported as shipped on these
+  conditions, not as top-tier. The word to ship is recorded as `shipping: true` in `config.md`; it does
+  not cover paying or submitting to a store.
 - An AI ranking is a filter for weak spots. It never stands in for the user's own look at the app.
 - A run that stops short goes to the human-review gate as "not at the bar yet", never as a PASS.
 - No betting and no paid random draws. An effect never delays a frequent action. Reduced motion and

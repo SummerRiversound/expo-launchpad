@@ -90,6 +90,7 @@ Write the full schema from `docs/harness-protocol.md` §1, populating it from th
 - `orientation` — `portrait` (default; the plan phase may revise it).
 - `strict_mode`, `max_rounds`, `rounds_fixed`, `skip_research`, `auto_idea`, `auto_deploy` — from flags (defaults
   per the table above).
+- `shipping` — `false`; only the user's word to ship sets it (see Resume).
 - `credentials_dir` — leave `""`. Never hard-code a company, developer, or signing identity here —
   Phase A collects no signing credentials at all; that is a future Phase B concern.
 
@@ -170,6 +171,9 @@ would close the run instead. If the run is paused at the evaluator's gate and
 `docs/harness/feedback/round-<current_round>-qa.md` says PASS, the user is turning that build down:
 take what to improve from the arguments or ask, then rewrite its verdict to FAIL with those points
 under `## Failed Criteria`, marked "the user's call".
+
+If the user says to ship the build ("ship it", 내자), with `--resume` or while the run is going, set
+`shipping: true` in `docs/harness/config.md` (a targeted `Edit`). A bare `--resume` is not that word.
 
 Then skip all bootstrap and dispatch logic and delegate immediately to the resume skill:
 
