@@ -267,7 +267,8 @@ How the pipeline applies them:
   criterion once five conditions hold: four of five fresh reviewers say what it is and why; at most one
   of five calls it a prototype or AI-made; no broken, money, privacy or data-loss flaw is left; all
   tests pass; no needless text remains. If one does not hold, the next round fixes what failed and checks
-  the five again; three FAILs in a row, whatever failed, stop the run. It is reported as shipped on these
+  the five again; three FAILs in a row, whatever failed, stop the run
+  (with `rounds_fixed: true` it goes on to `max_rounds`). It is reported as shipped on these
   conditions, not as top-tier. The word to ship is recorded as `shipping: true` in `config.md`; it does
   not cover paying or submitting to a store.
 - An AI ranking is a filter for weak spots. It never stands in for the user's own look at the app.
