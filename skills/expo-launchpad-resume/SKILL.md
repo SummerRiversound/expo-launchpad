@@ -108,8 +108,9 @@ updated_at: "<ISO-8601 UTC now>"
 ```
 
 Leave `current_phase`, `current_round`, `created_at` and `checkpoint` unchanged. Append the `resume` row
-and redispatch exactly as in **Otherwise**, steps 2 and 3. The evaluator checks the five shipping
-conditions of `docs/harness-protocol.md` §8 on the build and rewrites this round's feedback file.
+and redispatch exactly as in **Otherwise**, steps 2 and 3. The evaluator runs every gate and
+criterion again, with the five shipping conditions of `docs/harness-protocol.md` §8 in place of Fun and the
+look ranking, and rewrites this round's feedback file.
 
 ---
 
@@ -167,7 +168,8 @@ expo-launchpad pipeline complete.
 The build passed QA and has been approved. See docs/harness/feedback/ for the full QA record.
 ```
 
-After a FAIL, print instead:
+When the `Look` row says "shipping conditions", write "passed QA on the shipping conditions" instead of
+"passed QA". After a FAIL, print instead:
 
 ```
 expo-launchpad pipeline closed at your request.

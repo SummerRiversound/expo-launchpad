@@ -339,7 +339,8 @@ Compare with the PRD's `Purpose` line, which is never reworded to fit. Fewer tha
 screen. Text that law or a store requires, safety, consent, price, errors and the next step stay.
 
 **Look, once the user has said to ship** (`shipping: true` in `config.md`). Skip the ranking below. Check
-the five shipping conditions of §8 on the best round's build, with the five agents above also asked
+the five shipping conditions of §8 on the build on disk (if an earlier round was better, first bring its
+files back in a new commit), with the five agents above also asked
 whether anything reads as a prototype or AI-made. All five hold: Look passes, and the `Look` row and the
 report say "shipping conditions". One does not: Look fails, and the `Look` row and `## Failed Criteria`
 name that condition and its fix. The next round fixes only that and checks the five again.
@@ -439,7 +440,10 @@ After completing all applicable sections (6.1, and 6.2 + 6.3 if `--strict`), wri
   - All 6.1 Mandatory Hard Gates pass AND all 6.1 Functional Criteria verified with evidence, all of
     Step 10 included.
   - If `--strict`: 6.2 weighted score ≥ threshold AND all six 6.3 agents report PASS.
-- **FAIL** if any Hard Gate fails, any functional criterion lacks evidence, or (when `--strict`)
+- **While `shipping: true`**, PASS when every hard and platform gate passes, every functional criterion
+  except Fun and Look is verified, and the five shipping conditions hold. Fun, Starting points and the
+  6.2 scores are recorded but do not block. The 6.3 agents still do.
+- **FAIL** otherwise: if any Hard Gate fails, any functional criterion lacks evidence, or (when `--strict`)
   6.2 score is below threshold or any 6.3 agent reports FAIL.
 
 ### max_rounds check
@@ -449,10 +453,10 @@ from running forever. They end the run, not the standard. If `current_round >= m
 
 - **PASS** — the normal PASS path below.
 - **FAIL while `shipping: true`, with `rounds_fixed: false`** — an ordinary FAIL: the next round fixes
-  what failed. The third failed shipping check in a row ends the run instead.
-- **FAIL, only on Step 10 checks, with `rounds_fixed: false`, and the look is not stuck twice** — an
-  ordinary FAIL: go on with the next round. Work out "stuck twice" from the `Look` rows and the
-  `restart from` lines of the earlier feedback files.
+  what failed. The third FAIL in a row while `shipping: true`, whatever failed, ends the run instead.
+- **FAIL, only on Step 10 checks, with `rounds_fixed: false` and `shipping: false`, and the look is not
+  stuck twice** — an ordinary FAIL: go on with the next round. Work out "stuck twice" from the `Look`
+  rows and the `restart from` lines of the earlier feedback files.
 - **Any other FAIL ends the run** — keep `FAIL` in the feedback file. Start `## Failed Criteria` with "Not at the bar yet",
   what is still weakest, and where to resume. Then take the human-review pause below, even when
   `auto_deploy: true`. Never report it as a pass.
@@ -517,6 +521,11 @@ On a FAIL that ends the run, print this instead:
 > `/expo-launchpad --resume --rounds <a number above current_round>`. To ship it once the five shipping
 > conditions hold, run `/expo-launchpad --resume ship it`. To take the build as it is, run
 > `/expo-launchpad --resume`.
+
+When this round's `Look` row already says "shipping conditions", replace the "To ship it" sentence with:
+"To fix what failed and check the five again, run
+`/expo-launchpad --resume --rounds <a number above current_round> ship it`." (Korean: "고치고 다섯 가지를 다시
+확인하려면 `/expo-launchpad --resume --rounds <current_round보다 큰 수> 내자`".)
 
 Korean rendering (when `default_language: ko`):
 

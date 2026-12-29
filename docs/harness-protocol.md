@@ -211,12 +211,12 @@ Phase A slice — the full set of transitions the orchestrator's dispatch loop d
 | generator | handoff | evaluator |
 | evaluator | PASS | paused (manual_action) unless `auto_deploy` |
 | evaluator | FAIL (current_round < max_rounds) | generator (current_round+1) |
-| evaluator | FAIL at or past max_rounds, `rounds_fixed: false`, only §8 criteria failed, not stuck twice (§8) | generator (current_round+1) |
+| evaluator | FAIL at or past max_rounds, `rounds_fixed: false`, `shipping: false`, only §8 criteria failed, not stuck twice (§8) | generator (current_round+1) |
 | evaluator | any other FAIL at or past max_rounds | same human-review gate, whatever `auto_deploy` says; the verdict stays FAIL |
 | human-review gate | resume after PASS, or after FAIL with `max_rounds` unchanged | none — status=completed |
 | human-review gate | resume after FAIL with `max_rounds` raised above `current_round` (a PASS the user turns down is first rewritten as a FAIL) | generator (current_round+1) |
-| human-review gate | the user says to ship after a FAIL (`shipping: true`) | evaluator, same round: the shipping conditions only |
-| evaluator | FAIL while `shipping: true`, `rounds_fixed: false`, fewer than three failed shipping checks in a row | generator (current_round+1), then the shipping conditions again |
+| human-review gate | the user says to ship after a FAIL (`shipping: true`) | evaluator, same round: every gate and criterion, with the shipping conditions in place of Fun and the look ranking |
+| evaluator | FAIL while `shipping: true`, `rounds_fixed: false`, fewer than three FAILs in a row since the word to ship | generator (current_round+1), then the shipping conditions again |
 | any | rate_limit | paused (rate_limit) |
 
 > Phase B seam: on the human-review resume, a future Phase B dispatches `build`; Phase A instead goes
@@ -267,7 +267,7 @@ How the pipeline applies them:
   criterion once five conditions hold: four of five fresh reviewers say what it is and why; at most one
   of five calls it a prototype or AI-made; no broken, money, privacy or data-loss flaw is left; all
   tests pass; no needless text remains. If one does not hold, the next round fixes what failed and checks
-  the five again; three failed checks in a row stop the run. It is reported as shipped on these
+  the five again; three FAILs in a row, whatever failed, stop the run. It is reported as shipped on these
   conditions, not as top-tier. The word to ship is recorded as `shipping: true` in `config.md`; it does
   not cover paying or submitting to a store.
 - An AI ranking is a filter for weak spots. It never stands in for the user's own look at the app.
