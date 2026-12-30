@@ -4,6 +4,10 @@ Installed copies update only when `version` in `.claude-plugin/plugin.json` chan
 change to a shipped file (skills, templates, scripts, manifests, READMEs) bumps it and adds an
 entry here. The version lives in `plugin.json` only.
 
+## 0.1.5 — 2026-12-31
+- The feature list in all four READMEs opens with the rule that fun and looks are pass/fail: rounds go
+  on until the screens hold up beside top products, or stop improving.
+
 ## 0.1.4 — 2026-12-29
 - Six must-haves instead of four (`docs/harness-protocol.md` §8): the purpose is clear from the first
   screen alone, and no screen says what the viewer does not need. The PRD header carries the purpose and

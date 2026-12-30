@@ -40,6 +40,7 @@ a simulator and studies screenshots before it ever says "done."
 
 ## Features
 
+- 🎯 Fun and looks are pass/fail: rounds go on until the screens hold up beside top products, or stop improving.
 - 💡 Idea → playable pipeline — research, plan, design, and contract before a line of code is generated.
 - 📱🎮 Apps **and** games from the same harness (`--kind`).
 - 🕵️ Skeptical QA — the evaluator runs the app on a real simulator and studies screenshots; a detected stub is an automatic fail.
